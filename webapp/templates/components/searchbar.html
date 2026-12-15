@@ -1,0 +1,19 @@
+{#- Searchbar standar (desain 'searchbar-standard'). Mengirim GET ke /cari?q=...
+    Pakai: {% from "components/searchbar.html" import searchbar %}
+           {{ searchbar("hero-search-form", "hero-search-input", "Cari produk yang kamu inginkan...", width="max-w-2xl") }} -#}
+{% macro searchbar(form_id, input_id, placeholder, value="", width="max-w-2xl", action="/cari") -%}
+<form id="{{ form_id }}" action="{{ action }}" method="get" data-component-id="searchbar-standard"
+    data-component-type="searchbar" data-component-variant="standard" role="search"
+    class="w-full {{ width }} flex items-center bg-surface border border-outline-variant rounded-md p-1.5 shadow-sm focus-within:border-secondary focus-within:ring-2 focus-within:ring-secondary-container transition-colors duration-state-change">
+    <div class="pl-3 pr-2 text-on-surface-variant flex items-center">
+        <i data-lucide="search" class="w-5 h-5" aria-hidden="true"></i>
+    </div>
+    <input id="{{ input_id }}" name="q" type="search" aria-label="Cari produk yang kamu inginkan"
+        placeholder="{{ placeholder }}" value="{{ value }}" maxlength="100" autocomplete="off"
+        class="w-full border-0 bg-transparent text-body-md text-on-surface placeholder:text-on-surface-variant focus:ring-0 py-2.5">
+    <button type="submit" aria-label="Cari produk"
+        class="inline-flex items-center justify-center gap-gutter-sm px-6 py-2.5 rounded bg-secondary text-on-secondary hover:bg-primary transition-colors duration-state-change shrink-0 cursor-pointer">
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Cari</span>
+    </button>
+</form>
+{%- endmacro %}

@@ -1,0 +1,459 @@
+{% extends "base.html" %}
+{% from "components/product_card.html" import card_similar %}
+
+{% block title %}ShopFinder — Bandingkan {{ product.title }}{% endblock %}
+
+{% block content %}
+{%- set icon_cls = {
+    "tokopedia": "bg-accent-container text-accent-dark",
+    "shopee": "bg-secondary-container text-warning",
+    "lazada": "bg-secondary-container text-secondary",
+    "tiktok": "bg-primary-container text-primary"} -%}
+{%- set full_title = (product.title ~ " " ~ product.size_label)|trim if product.size_label else product.title -%}
+        <main id="perbandingan" class="flex-1">
+
+            <!-- Page Header -->
+            <section class="bg-surface border-b border-outline-variant">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col gap-gutter-md">
+                    <div class="flex flex-col gap-gutter-xs">
+                        <h1 data-design-text-token="headline-lg"
+                            class="font-headline text-headline-lg text-primary text-balance">
+                            Bandingkan Harga, Pilih yang Termurah
+                        </h1>
+                        <p data-design-text-token="body-lg"
+                            class="font-body text-body-lg text-on-surface-variant text-pretty">
+                            Temukan penawaran terbaik dari berbagai marketplace.
+                        </p>
+                    </div>
+
+                    <!-- COMPONENT: searchbar-standard (mencari produk lain di /cari) -->
+                    <form action="/cari" method="get" data-component-id="searchbar-standard" data-component-type="searchbar"
+                        data-component-variant="standard" role="search"
+                        class="w-full max-w-2xl flex items-center bg-surface border border-outline-variant rounded-md p-1.5 shadow-sm focus-within:border-secondary focus-within:ring-2 focus-within:ring-secondary-container transition-colors duration-state-change">
+                        <div class="pl-3 pr-2 text-on-surface-variant flex items-center">
+                            <i data-lucide="search" class="w-5 h-5" aria-hidden="true"></i>
+                        </div>
+                        <input type="search" name="q" value="{{ full_title }}" maxlength="100" autocomplete="off"
+                            aria-label="Cari produk untuk dibandingkan"
+                            placeholder="Cari produk lain untuk dibandingkan..."
+                            class="w-full border-0 bg-transparent text-body-md text-on-surface placeholder:text-on-surface-variant focus:ring-0 py-2">
+                        <button type="submit"
+                            class="inline-flex items-center justify-center px-5 py-2 rounded bg-secondary text-on-secondary hover:bg-primary transition-colors duration-state-change shrink-0 cursor-pointer">
+                            <span data-design-text-token="label-lg" class="font-label text-label-lg">Bandingkan</span>
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Selected Product Information -->
+            <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-4">
+                <div
+                    class="bg-surface border border-outline-variant rounded-lg p-6 shadow-sm grid grid-cols-1 lg:grid-cols-12 items-center gap-gutter-xl">
+                    <div class="lg:col-span-4">
+                        <div class="rounded-md bg-surface-subtle border border-outline-variant overflow-hidden">
+                            <img src="{{ media_url(product.image) }}"
+                                alt="{{ full_title }}"
+                                class="w-full aspect-[4/3] object-cover">
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-8 flex flex-col gap-gutter-md">
+                        <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+                            <div class="flex items-center gap-gutter-sm">
+                                <span
+                                    class="px-2.5 py-1 rounded bg-secondary-container text-on-secondary-container font-label text-label-md">{{ product.brand }}</span>
+                                <span
+                                    class="px-2.5 py-1 rounded bg-surface-subtle border border-outline-variant text-on-surface-variant font-label text-label-md">{{ product.category }}</span>
+                            </div>
+
+                            <button id="wishlist-toggle-btn" type="button" data-wishlist-id="{{ product.product_id }}"
+                                data-saved="{{ 1 if saved else 0 }}" data-wishlist-idle="keep" aria-pressed="{{ 'true' if saved else 'false' }}"
+                                class="inline-flex items-center gap-gutter-xs px-4 py-2 rounded border border-outline-variant bg-surface text-primary hover:bg-surface-container font-label text-label-md transition-colors duration-state-change cursor-pointer{{ ' text-error' if saved }}">
+                                <i data-lucide="heart" class="w-4 h-4" aria-hidden="true"{% if saved %} style="fill: currentColor"{% endif %}></i>
+                                <span id="wishlist-btn-text" data-wishlist-label data-on="Tersimpan di Wishlist" data-off="Tambah ke Wishlist">{{ 'Tersimpan di Wishlist' if saved else 'Tambah ke Wishlist' }}</span>
+                            </button>
+                        </div>
+
+                        <div>
+                            <h2 data-design-text-token="headline-md"
+                                class="font-headline text-headline-md text-primary">{{ full_title }}</h2>
+                            {%- if best %}
+                            <div class="flex items-center gap-gutter-sm mt-1">
+                                <div class="flex items-center gap-1">
+                                    <i data-lucide="star" class="w-4 h-4 text-warning fill-warning"
+                                        aria-hidden="true"></i>
+                                    <span class="font-label text-label-lg text-on-surface tabular-nums">{{ "%.1f"|format(best.rating or 0) }}</span>
+                                </div>
+                                <span class="text-body-md text-on-surface-variant tabular-nums">({{ (product.max_reviews or 0)|angka }} ulasan
+                                    terverifikasi)</span>
+                            </div>
+                            {%- endif %}
+                        </div>
+
+                        <!-- Specifications Grid -->
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-sm pt-2 border-t border-outline-variant">
+                            {%- for t in tiles %}
+                            <div class="p-3 rounded bg-surface-subtle">
+                                <p class="font-label text-label-sm text-on-surface-variant">{{ t.label }}</p>
+                                <p class="font-label text-label-md text-on-surface">{{ t.value }}</p>
+                            </div>
+                            {%- endfor %}
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {%- if best %}
+            <!-- Best Purchase Recommendation & Price Summary -->
+            <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+
+                    <!-- Best Purchase Recommendation (Green Highlight) -->
+                    <div
+                        class="lg:col-span-7 bg-accent-container border-2 border-accent rounded-lg p-6 flex flex-col justify-between gap-gutter-md">
+                        <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+                            <div class="flex items-center gap-gutter-sm">
+                                <span
+                                    class="w-9 h-9 rounded bg-accent-dark text-on-accent-dark flex items-center justify-center shrink-0">
+                                    <i data-lucide="award" class="w-5 h-5" aria-hidden="true"></i>
+                                </span>
+                                <div>
+                                    <h2 data-design-text-token="headline-md"
+                                        class="font-headline text-headline-md text-on-accent-container">Rekomendasi
+                                        Pembelian Terbaik</h2>
+                                    <p data-design-text-token="body-sm"
+                                        class="font-body text-body-sm text-on-accent-container">Total biaya akhir paling
+                                        rendah termasuk ongkir &amp; voucher</p>
+                                </div>
+                            </div>
+                            <span
+                                class="px-3 py-1 rounded-full bg-accent-dark text-on-accent-dark font-label text-label-md">{{ best.store_label }}{% if best.seller_type == 'official' %}
+                                Official{% endif %}</span>
+                        </div>
+
+                        <div
+                            class="bg-surface rounded-md p-5 border border-outline-variant grid grid-cols-1 sm:grid-cols-3 gap-gutter-md items-center">
+                            <div>
+                                <p class="font-label text-label-sm text-on-surface-variant">Harga Produk</p>
+                                <p class="font-headline text-title-lg text-on-surface tabular-nums">{{ best.price|rupiah }}</p>
+                            </div>
+                            <div>
+                                <p class="font-label text-label-sm text-on-surface-variant">Ongkir &amp; Voucher</p>
+                                <p class="font-label text-label-lg text-accent-dark tabular-nums">{{ 'Gratis' if best.free_ship else (best.ship|rupiah) }}{% if best.voucher %} - {{ best.voucher|rupiah }}{% endif %}
+                                </p>
+                            </div>
+                            <div>
+                                <p class="font-label text-label-sm text-on-surface-variant">Estimasi Total Akhir</p>
+                                <p class="font-headline text-headline-md text-accent-dark tabular-nums">{{ best.total|rupiah }}</p>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+                            <span
+                                class="inline-flex items-center gap-1.5 font-label text-label-md text-on-accent-container">
+                                <i data-lucide="shield-check" class="w-4 h-4" aria-hidden="true"></i>
+                                <span>{{ best_seller }} · Trust toko {{ best.trust|round|int }}/100</span>
+                            </span>
+                            <a href="{{ best.product_url }}" target="_blank" rel="noopener noreferrer"
+                                class="inline-flex items-center justify-center gap-gutter-sm px-6 py-2.5 rounded bg-accent-dark text-on-accent-dark hover:bg-primary font-label text-label-lg transition-colors duration-state-change">
+                                <span>Kunjungi Marketplace</span>
+                                <i data-lucide="external-link" class="w-4 h-4" aria-hidden="true"></i>
+                            </a>
+                        </div>
+                        {%- if summary.ter_differs %}
+                        <p class="font-body text-body-sm text-on-accent-container">
+                            Jika risiko toko ikut dihitung (TER), pilihan teraman justru
+                            <strong>{{ summary.best_ter.store_label }}</strong> ({{ summary.best_ter.total|rupiah }}, trust {{ summary.best_ter.trust|round|int }}/100).
+                        </p>
+                        {%- endif %}
+                    </div>
+
+                    <!-- Price Summary Card -->
+                    <div
+                        class="lg:col-span-5 bg-surface border border-outline-variant rounded-lg p-6 shadow-sm flex flex-col justify-between gap-gutter-md">
+                        <div class="flex items-center gap-gutter-sm pb-3 border-b border-outline-variant">
+                            <span
+                                class="w-9 h-9 rounded bg-secondary-container text-secondary flex items-center justify-center shrink-0">
+                                <i data-lucide="bar-chart-2" class="w-5 h-5" aria-hidden="true"></i>
+                            </span>
+                            <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-primary">
+                                Ringkasan Harga</h2>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-gutter-md">
+                            <div class="p-3.5 rounded bg-accent-container border border-accent">
+                                <p class="font-label text-label-sm text-on-accent-container">Harga Termurah</p>
+                                <p class="font-headline text-title-lg text-accent-dark tabular-nums mt-0.5">{{ summary.min|rupiah }}
+                                </p>
+                            </div>
+                            <div class="p-3.5 rounded bg-surface-subtle border border-outline-variant">
+                                <p class="font-label text-label-sm text-on-surface-variant">Harga Tertinggi</p>
+                                <p class="font-headline text-title-lg text-on-surface tabular-nums mt-0.5">{{ summary.max|rupiah }}
+                                </p>
+                            </div>
+                            <div class="p-3.5 rounded bg-surface-subtle border border-outline-variant">
+                                <p class="font-label text-label-sm text-on-surface-variant">Rata-rata Harga</p>
+                                <p class="font-headline text-title-lg text-primary tabular-nums mt-0.5">{{ summary.avg|rupiah }}</p>
+                            </div>
+                            <div class="p-3.5 rounded bg-secondary-container border border-outline-variant">
+                                <p class="font-label text-label-sm text-on-secondary-container">Potensi Hemat</p>
+                                <p class="font-headline text-title-lg text-accent-dark tabular-nums mt-0.5">{{ summary.saving|rupiah }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+            {%- endif %}
+
+            <!-- Marketplace Price Comparison Table -->
+            <section id="perbandingan-harga" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+                <div class="bg-surface border border-outline-variant rounded-lg overflow-hidden shadow-sm">
+                    <div
+                        class="bg-primary text-on-primary px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+                        <div>
+                            <h2 data-design-text-token="headline-md"
+                                class="font-headline text-headline-md text-on-primary">Perbandingan Harga Marketplace
+                            </h2>
+                            <p data-design-text-token="body-sm" class="font-body text-body-sm text-primary-container">
+                                Diurutkan dari estimasi total harga akhir termurah.</p>
+                        </div>
+                        <span
+                            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent-dark text-on-accent-dark font-label text-label-md self-start sm:self-auto">
+                            <i data-lucide="flask-conical" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                            <span>Data Simulasi{% if data_generated %} · {{ data_generated }}{% endif %}</span>
+                        </span>
+                    </div>
+
+                    {%- if offers %}
+                    <!-- Desktop Table -->
+                    <div class="hidden md:block overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-outline-variant bg-surface-subtle">
+                                    <th class="py-3.5 px-5 font-label text-label-md text-on-surface-variant">Marketplace
+                                    </th>
+                                    <th class="py-3.5 px-4 font-label text-label-md text-on-surface-variant">Harga
+                                        Produk</th>
+                                    <th class="py-3.5 px-4 font-label text-label-md text-on-surface-variant">Ongkos
+                                        Kirim</th>
+                                    <th class="py-3.5 px-4 font-label text-label-md text-on-surface-variant">Diskon /
+                                        Voucher</th>
+                                    <th class="py-3.5 px-4 font-label text-label-md text-on-surface-variant">Estimasi
+                                        Harga Akhir</th>
+                                    <th class="py-3.5 px-4 font-label text-label-md text-on-surface-variant">Rating Toko
+                                    </th>
+                                    <th class="py-3.5 px-5 font-label text-label-md text-on-surface-variant text-right">
+                                        Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-outline-variant">
+                                {%- for o in offers %}
+                                <!-- Row {{ loop.index }}: {{ o.store_label }}{% if o.is_best %} (termurah){% endif %} -->
+                                <tr class="{{ 'bg-accent-container' if o.is_best else 'hover:bg-surface-subtle transition-colors duration-state-change' }}{{ ' opacity-60' if not o.available }}" data-store="{{ o.store }}">
+                                    <td class="py-4 px-5">
+                                        <div class="flex items-center gap-gutter-sm">
+                                            <span
+                                                class="w-9 h-9 rounded {{ 'bg-accent-dark text-on-accent-dark' if o.is_best else icon_cls.get(o.store, 'bg-secondary-container text-secondary') }} flex items-center justify-center shrink-0">
+                                                <i data-lucide="shopping-bag" class="w-4 h-4" aria-hidden="true"></i>
+                                            </span>
+                                            <div>
+                                                <p class="font-label text-label-lg {{ 'text-on-accent-container' if o.is_best else 'text-primary' }}">{{ o.store_label }}
+                                                </p>
+                                                {%- if o.is_best %}
+                                                <span
+                                                    class="inline-block px-2 py-0.5 rounded-full bg-accent-dark text-on-accent-dark font-label text-label-sm">Harga
+                                                    Termurah</span>
+                                                {%- elif not o.available %}
+                                                <span
+                                                    class="inline-block px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label text-label-sm">Stok Habis</span>
+                                                {%- else %}
+                                                <p class="font-body text-body-sm text-on-surface-variant">{{ o.seller }}</p>
+                                                {%- endif %}
+                                                {%- if o.is_best_ter and summary.ter_differs %}
+                                                <span class="inline-block mt-0.5 px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm">TER Terbaik</span>
+                                                {%- endif %}
+                                                {%- if o.fake %}
+                                                <p class="font-label text-label-sm text-error" title="Diskon yang diklaim toko ({{ o.claimed_pct }}%) tidak sesuai riwayat harga">Diskon diduga palsu</p>
+                                                {%- endif %}
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="py-4 px-4 font-body text-body-md text-on-surface tabular-nums">{{ o.price|rupiah }}</td>
+                                    <td class="py-4 px-4 font-{{ 'label' if o.free_ship else 'body' }} text-{{ 'label' if o.free_ship else 'body' }}-md {{ 'text-accent-dark' if o.free_ship else 'text-on-surface' }} tabular-nums">{{ 'Gratis (Rp 0)' if o.free_ship else (o.ship|rupiah) }}
+                                        {%- if o.service %}<span class="block font-body text-body-sm text-on-surface-variant">+ {{ o.service|rupiah }} layanan</span>{% endif %}
+                                    </td>
+                                    {%- if o.voucher %}
+                                    <td class="py-4 px-4 font-label text-label-md text-accent-dark tabular-nums">-{{ o.voucher|rupiah }}</td>
+                                    {%- else %}
+                                    <td class="py-4 px-4 font-body text-body-md text-on-surface-variant tabular-nums">Rp 0</td>
+                                    {%- endif %}
+                                    <td class="py-4 px-4 font-headline text-title-{{ 'lg' if o.is_best else 'md' }} {{ 'text-accent-dark' if o.is_best else 'text-on-surface' }} tabular-nums">{{ o.total|rupiah }}
+                                        <span class="block font-body text-body-sm text-on-surface-variant" title="Total Efektif Terkoreksi Risiko">TER {{ o.ter|rupiah }}</span>
+                                    </td>
+                                    <td class="py-4 px-4">
+                                        <span
+                                            class="inline-flex items-center gap-1 font-label text-label-md text-on-surface tabular-nums">
+                                            <i data-lucide="star" class="w-4 h-4 text-warning fill-warning"
+                                                aria-hidden="true"></i>
+                                            {{ "%.1f"|format(o.rating or 0) }}
+                                        </span>
+                                        <span class="block font-body text-body-sm text-on-surface-variant" title="Skor kepercayaan toko (0-100)">Trust {{ o.trust|round|int }}</span>
+                                    </td>
+                                    <td class="py-4 px-5 text-right">
+                                        {%- if o.available %}
+                                        <a href="{{ o.product_url }}" target="_blank" rel="noopener noreferrer"
+                                            class="inline-flex items-center justify-center px-4 py-2 rounded {{ 'bg-accent-dark text-on-accent-dark' if o.is_best else 'bg-secondary text-on-secondary' }} hover:bg-primary font-label text-label-md transition-colors duration-state-change">
+                                            Kunjungi
+                                        </a>
+                                        {%- else %}
+                                        <span class="font-label text-label-md text-on-surface-variant">Habis</span>
+                                        {%- endif %}
+                                    </td>
+                                </tr>
+                                {%- endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Mobile Responsive Cards -->
+                    <div class="md:hidden p-4 flex flex-col gap-gutter-md">
+                        {%- for o in offers %}
+                        <!-- Mobile Card {{ loop.index }} -->
+                        <div
+                            class="p-4 rounded-md {{ 'bg-accent-container border-2 border-accent' if o.is_best else 'bg-surface-subtle border border-outline-variant' }}{{ ' opacity-60' if not o.available }} flex flex-col gap-gutter-sm">
+                            <div class="flex items-center justify-between">
+                                <span class="font-label text-label-lg {{ 'text-on-accent-container' if o.is_best else 'text-primary' }}">{{ o.store_label }}</span>
+                                {%- if o.is_best %}
+                                <span
+                                    class="px-2.5 py-0.5 rounded-full bg-accent-dark text-on-accent-dark font-label text-label-sm">Harga
+                                    Termurah</span>
+                                {%- elif not o.available %}
+                                <span class="font-label text-label-sm text-on-surface-variant">Stok habis</span>
+                                {%- else %}
+                                <span class="font-label text-label-sm text-on-surface">Rating {{ "%.1f"|format(o.rating or 0) }}</span>
+                                {%- endif %}
+                            </div>
+                            <div class="grid grid-cols-2 gap-gutter-xs text-body-sm {{ 'text-on-accent-container' if o.is_best else 'text-on-surface-variant' }}">
+                                <span>Harga: {{ o.price|rupiah }}</span>
+                                <span>Ongkir: {{ 'Gratis' if o.free_ship else (o.ship|rupiah) }}</span>
+                                <span>Voucher: {{ ('-' ~ (o.voucher|rupiah)) if o.voucher else 'Rp 0' }}</span>
+                                <span>{{ 'Rating: ' ~ ("%.1f"|format(o.rating or 0)) if o.is_best else ('TER: ' ~ (o.ter|rupiah)) }}</span>
+                                {%- if o.fake %}<span class="text-error col-span-2">Diskon diduga palsu</span>{% endif %}
+                            </div>
+                            <div class="pt-2 border-t {{ 'border-accent' if o.is_best else 'border-outline-variant' }} flex items-center justify-between">
+                                <span class="font-headline text-title-{{ 'lg' if o.is_best else 'md' }} {{ 'text-accent-dark' if o.is_best else 'text-on-surface' }} tabular-nums">{{ o.total|rupiah }}</span>
+                                {%- if o.available %}
+                                <a href="{{ o.product_url }}" target="_blank" rel="noopener noreferrer"
+                                    class="px-4 py-2 rounded {{ 'bg-accent-dark text-on-accent-dark' if o.is_best else 'bg-secondary text-on-secondary' }} font-label text-label-md">Kunjungi</a>
+                                {%- endif %}
+                            </div>
+                        </div>
+                        {%- endfor %}
+                    </div>
+                    <p class="px-6 py-3 border-t border-outline-variant bg-surface-subtle font-body text-body-sm text-on-surface-variant">{{ ter_note }}</p>
+                    {%- else %}
+                    <div class="p-6 font-body text-body-md text-on-surface-variant">Belum ada penawaran untuk produk ini.</div>
+                    {%- endif %}
+                </div>
+            </section>
+
+            {%- if history %}
+            <!-- Price History Chart (gold_history, 7 hari terakhir) -->
+            <section id="riwayat-harga" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+                <div class="bg-surface border border-outline-variant rounded-lg overflow-hidden shadow-sm">
+                    <div
+                        class="bg-primary text-on-primary px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+                        <div>
+                            <h2 data-design-text-token="headline-md"
+                                class="font-headline text-headline-md text-on-primary">Riwayat Harga 7 Hari Terakhir
+                            </h2>
+                            <p data-design-text-token="body-sm" class="font-body text-body-sm text-primary-container">
+                                Harga tayang per marketplace; arahkan kursor ke grafik untuk melihat detail.</p>
+                        </div>
+                        {%- if history_stats %}
+                        <span
+                            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary text-on-secondary font-label text-label-md self-start sm:self-auto tabular-nums">
+                            <i data-lucide="trending-down" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                            <span>{{ history_stats.min|rupiah }} – {{ history_stats.max|rupiah }}</span>
+                        </span>
+                        {%- endif %}
+                    </div>
+                    <div class="p-6 flex flex-col gap-gutter-md">
+                        <div id="history-legend" class="flex flex-wrap items-center gap-gutter-sm"></div>
+                        <div id="price-history-chart" class="relative w-full" style="min-height: 280px"
+                            role="img" aria-label="Grafik riwayat harga {{ full_title }} per marketplace"></div>
+                        <script type="application/json" id="history-data">{{ history|tojson }}</script>
+                    </div>
+                </div>
+            </section>
+            {%- endif %}
+
+            {%- if timing %}
+            <!-- Buying Time Advice (gold_timing) -->
+            <section id="saran-waktu-beli" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+                <div class="bg-surface border border-outline-variant rounded-lg overflow-hidden shadow-sm">
+                    <div
+                        class="bg-primary text-on-primary px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+                        <div>
+                            <h2 data-design-text-token="headline-md"
+                                class="font-headline text-headline-md text-on-primary">Saran Waktu Beli</h2>
+                            <p data-design-text-token="body-sm" class="font-body text-body-sm text-primary-container">
+                                Dihitung dari pola harga per jam selama 7 hari terakhir di tiap marketplace.</p>
+                        </div>
+                        {%- if timing_main %}
+                        <span
+                            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full {{ 'bg-warning text-on-warning' if timing_main.wait else 'bg-accent-dark text-on-accent-dark' }} font-label text-label-md self-start sm:self-auto">
+                            <i data-lucide="{{ 'hourglass' if timing_main.wait else 'shopping-cart' }}" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                            <span>{{ timing_main.store_label }}: {{ timing_main.verdict }}</span>
+                        </span>
+                        {%- endif %}
+                    </div>
+                    <div class="p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
+                        {%- for t in timing %}
+                        <article data-store="{{ t.store }}"
+                            class="h-full p-4 rounded-md border {{ 'border-warning bg-surface-subtle' if t.wait else 'border-accent bg-accent-container' }} flex flex-col gap-gutter-sm">
+                            <div class="flex items-center justify-between gap-gutter-sm">
+                                <h3 class="font-title text-title-md text-primary">{{ t.store_label }}</h3>
+                                <span
+                                    class="px-2.5 py-0.5 rounded-full {{ 'bg-warning text-on-warning' if t.wait else 'bg-accent-dark text-on-accent-dark' }} font-label text-label-sm">{{ t.verdict }}</span>
+                            </div>
+                            <p class="font-body text-body-sm text-on-surface">{{ t.detail }}</p>
+                            <dl class="grid grid-cols-2 gap-gutter-xs pt-2 border-t border-outline-variant font-body text-body-sm text-on-surface-variant">
+                                <dt>Harga sekarang</dt><dd class="text-right tabular-nums text-on-surface">{{ t.current_price|rupiah }}</dd>
+                                <dt>Median 7 hari</dt><dd class="text-right tabular-nums text-on-surface">{{ t.median|rupiah }}</dd>
+                                <dt>Kisaran terendah</dt><dd class="text-right tabular-nums text-on-surface">{{ t.p20|rupiah }}</dd>
+                                <dt>Jam termurah</dt><dd class="text-right tabular-nums text-on-surface">{{ t.best_hour_label }}</dd>
+                            </dl>
+                        </article>
+                        {%- endfor %}
+                    </div>
+                </div>
+            </section>
+            {%- endif %}
+
+            <!-- Additional Products for Alternative Comparisons -->
+            <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-12">
+                <div class="flex items-center justify-between gap-gutter-md mb-5">
+                    <div>
+                        <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-primary">
+                            Produk Serupa untuk Perbandingan</h2>
+                        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+                            Alternatif populer dengan selisih harga menarik di kategori sejenis.</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
+                    {%- for c in similar %}
+                    {{ card_similar(c) }}
+                    {%- else %}
+                    <p class="font-body text-body-md text-on-surface-variant">Belum ada produk serupa.</p>
+                    {%- endfor %}
+                </div>
+            </section>
+        </main>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{{ url_for('static', filename='js/perbandingan.js') }}?v={{ asset_version }}"></script>
+{% endblock %}

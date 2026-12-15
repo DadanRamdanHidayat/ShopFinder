@@ -1,0 +1,173 @@
+{#- Kartu produk. Pakai:
+      {% from "components/product_card.html" import card_cari, card_home, card_trending %}
+    c = dict dari services.search.to_card(); saved = bool (sudah di wishlist).
+    Harga utama = TOTAL BAYAR termurah; coretan = total pada harga normal (median riwayat),
+    hanya tampil bila sedang benar-benar turun harga (diskon asli, bukan klaim coret). -#}
+{% from "components/marketplace_badge.html" import marketplace_badge %}
+{% from "components/empty_state.html" import empty_state %}
+
+{#- Tombol hati wishlist (dipakai kartu Cari). -#}
+{% macro wishlist_heart(c, saved=False) -%}
+<button type="button" aria-label="{{ 'Hapus dari Wishlist' if saved else 'Simpan ke Wishlist' }}"
+    data-wishlist-id="{{ c.product_id }}" data-saved="{{ 1 if saved else 0 }}" aria-pressed="{{ 'true' if saved else 'false' }}"
+    class="wishlist-btn absolute top-2 right-2 w-8 h-8 rounded-full bg-surface border border-outline-variant {{ 'text-error' if saved else 'text-on-surface-variant' }} hover:text-error flex items-center justify-center transition-colors duration-state-change cursor-pointer">
+    <i data-lucide="heart" class="w-4 h-4" aria-hidden="true"{% if saved %} style="fill: currentColor"{% endif %}></i>
+</button>
+{%- endmacro %}
+
+{#- Kartu grid halaman Cari Produk (desain 'card-action' cariproduk.html). -#}
+{% macro card_cari(c, saved=False) -%}
+<article data-component-id="card-action" data-component-type="card"
+    data-component-variant="action" data-category="{{ c.ui_category }}" data-marketplace="{{ c.store_label }}"
+    data-price="{{ c.total|int }}" data-rating="{{ c.rating }}" data-discount="{{ c.discount_pct }}"
+    data-product-id="{{ c.product_id }}"
+    class="product-card h-full bg-surface border border-outline-variant rounded-md p-4 shadow-sm flex flex-col justify-between gap-gutter-md hover:border-secondary transition-colors duration-state-change">
+    <header class="flex flex-col gap-gutter-sm">
+        <div class="relative aspect-[4/3] w-full rounded bg-surface-subtle overflow-hidden">
+            <img src="{{ media_url(c.image) }}" loading="lazy"
+                alt="{{ c.full_title }}" class="w-full h-full object-cover">
+            {%- if c.discount_pct >= 1 %}
+            <span data-component-id="badge-discount" data-component-type="badge"
+                data-component-variant="success" title="Diskon asli dibanding median riwayat harga"
+                class="absolute top-2 left-2 inline-flex items-center px-2.5 py-0.5 rounded-full bg-accent-dark text-on-accent-dark tabular-nums">
+                <span data-design-text-token="label-sm"
+                    class="font-label text-label-sm">-{{ c.discount_pct }}%</span>
+            </span>
+            {%- endif %}
+            {{ wishlist_heart(c, saved) }}
+        </div>
+        <h3 data-design-text-token="title-md"
+            class="font-title text-title-md text-on-surface">{{ c.full_title }}</h3>
+        <div class="flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-xs">
+                <i data-lucide="star" class="w-4 h-4 text-warning fill-warning"
+                    aria-hidden="true"></i>
+                <span data-design-text-token="label-md"
+                    class="font-label text-label-md text-on-surface tabular-nums">{{ "%.1f"|format(c.rating) }}</span>
+                <span data-design-text-token="body-sm"
+                    class="font-body text-body-sm text-on-surface-variant">({{ c.reviews|ringkas }})</span>
+            </div>
+            <span data-design-text-token="label-md"
+                class="font-label text-label-md text-primary">{{ c.store_label }}</span>
+        </div>
+    </header>
+    <div class="flex flex-col gap-gutter-xs">
+        <span data-design-text-token="title-lg"
+            class="font-headline text-title-lg text-accent-dark tabular-nums" title="Total bayar termasuk ongkir, biaya layanan, dan voucher">{{ c.total|rupiah }}</span>
+        {%- if c.normal_total %}
+        <span data-design-text-token="body-sm"
+            class="font-body text-body-sm text-on-surface-variant line-through tabular-nums">{{ c.normal_total|rupiah }}</span>
+        {%- endif %}
+    </div>
+    <footer class="pt-3 border-t border-outline-variant">
+        <button type="button" data-href="/bandingkan/{{ c.product_id }}"
+            class="w-full py-2 px-4 rounded bg-secondary text-on-secondary hover:bg-primary transition-colors duration-state-change cursor-pointer">
+            <span data-design-text-token="label-lg"
+                class="font-label text-label-lg">Bandingkan Harga</span>
+        </button>
+    </footer>
+</article>
+{%- endmacro %}
+
+{#- Kartu 'Rekomendasi Terbaik Untuk Kamu' di Home. -#}
+{% macro card_home(c) -%}
+<article data-component-id="card-action" data-component-type="card"
+    data-component-variant="action" data-product-id="{{ c.product_id }}"
+    class="h-full bg-surface text-on-surface rounded-md p-4 shadow-sm flex flex-col justify-between gap-gutter-md">
+    <header class="flex flex-col gap-gutter-sm">
+        <div class="aspect-[4/3] w-full rounded bg-surface-subtle overflow-hidden">
+            <img src="{{ media_url(c.image) }}" loading="lazy"
+                alt="{{ c.full_title }}" class="w-full h-full object-cover">
+        </div>
+        <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">
+            {{ c.full_title }}</h3>
+        <div class="flex items-center gap-gutter-xs">
+            <i data-lucide="star" class="w-4 h-4 text-warning fill-warning"
+                aria-hidden="true"></i>
+            <span data-design-text-token="label-md"
+                class="font-label text-label-md text-on-surface tabular-nums">{{ "%.1f"|format(c.rating) }}</span>
+            <span data-design-text-token="body-sm"
+                class="font-body text-body-sm text-on-surface-variant">({{ c.reviews|angka }} ulasan)</span>
+        </div>
+    </header>
+    <div class="flex flex-col gap-gutter-xs">
+        <span data-design-text-token="title-lg"
+            class="font-headline text-title-lg text-accent-dark tabular-nums">{{ c.total|rupiah }}</span>
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+            {%- if c.max_total and c.max_total > c.total %}
+            <span data-design-text-token="body-sm" title="Total bayar termahal di marketplace lain"
+                class="font-body text-body-sm text-on-surface-variant line-through tabular-nums">{{ c.max_total|rupiah }}</span>
+            {%- endif %}
+            {%- if c.spread %}
+            <span data-design-text-token="label-sm"
+                class="font-label text-label-sm px-2 py-0.5 rounded-full bg-accent-container text-on-accent-container tabular-nums">Hemat
+                {{ c.spread|rupiah }}</span>
+            {%- endif %}
+        </div>
+    </div>
+    <footer
+        class="pt-3 border-t border-outline-variant flex items-center justify-between gap-gutter-sm">
+        {{ marketplace_badge(c.store) }}
+        <button type="button" data-href="/bandingkan/{{ c.product_id }}"
+            class="px-3.5 py-1.5 rounded bg-secondary text-on-secondary hover:bg-primary transition-colors duration-state-change cursor-pointer">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Lihat
+                Detail</span>
+        </button>
+    </footer>
+</article>
+{%- endmacro %}
+
+{#- Baris 'Produk Sedang Tren' di Home. -#}
+{% macro card_trending(c) -%}
+<a href="/bandingkan/{{ c.product_id }}" data-component-id="card-interactive-2" data-component-type="card"
+    data-component-variant="interactive"
+    class="p-3 rounded-md border border-outline-variant bg-surface-subtle hover:border-secondary flex items-center gap-gutter-md transition-colors duration-state-change">
+    <img src="{{ media_url(c.image) }}" loading="lazy"
+        alt="{{ c.full_title }}"
+        class="w-16 h-16 rounded object-cover bg-surface shrink-0">
+    <div class="flex-1 min-w-0">
+        <h3 data-design-text-token="title-md"
+            class="font-title text-title-md text-on-surface truncate">{{ c.full_title }}</h3>
+        <div class="flex items-center gap-gutter-sm mt-0.5">
+            <span data-design-text-token="label-lg"
+                class="font-label text-label-lg text-accent-dark tabular-nums">{{ c.total|rupiah }}</span>
+            <span data-design-text-token="body-sm"
+                class="font-body text-body-sm text-on-surface-variant">{{ c.store_label }}</span>
+        </div>
+    </div>
+    <i data-lucide="chevron-right" class="w-4 h-4 text-on-surface-variant shrink-0"
+        aria-hidden="true"></i>
+</a>
+{%- endmacro %}
+
+{#- Kartu 'Produk Serupa untuk Perbandingan' (halaman Perbandingan). -#}
+{% macro card_similar(c) -%}
+<article
+    class="h-full bg-surface border border-outline-variant rounded-md p-4 shadow-sm flex flex-col justify-between gap-gutter-sm">
+    <div>
+        <img src="{{ media_url(c.image) }}" loading="lazy"
+            alt="{{ c.full_title }}"
+            class="w-full aspect-[4/3] object-cover rounded bg-surface-subtle mb-3">
+        <h3 class="font-title text-title-md text-on-surface">{{ c.full_title }}</h3>
+        <p class="font-headline text-title-lg text-accent-dark tabular-nums mt-1">{{ c.total|rupiah }}</p>
+    </div>
+    <button type="button" data-href="/bandingkan/{{ c.product_id }}"
+        class="w-full py-2 px-3 rounded bg-secondary-container text-on-secondary-container hover:bg-secondary hover:text-on-secondary font-label text-label-md transition-colors duration-state-change cursor-pointer">
+        Bandingkan Harga
+    </button>
+</article>
+{%- endmacro %}
+
+{#- Grid hasil /cari (dirender penuh dan ulang lewat /cari/hasil). result = services.search.search_products(). -#}
+{% macro result_grid(result, saved, f) -%}
+{%- for c in result["items"] %}
+                            <!-- Product {{ loop.index }} -->
+                            {{ card_cari(c, c.product_id in saved) }}
+{%- else %}
+                            {{ empty_state("Produk tidak ditemukan",
+                                           ("Tidak ada produk untuk \u201c" ~ f.q ~ "\u201d dengan filter ini. Coba kata kunci lain atau longgarkan filter.") if f.q
+                                           else "Tidak ada produk yang cocok dengan filter ini. Coba longgarkan filter.",
+                                           icon="search-x", action_label="Reset Filter", action_id="reset-filters-empty",
+                                           extra_class="sm:col-span-2 xl:col-span-3") }}
+{%- endfor %}
+{%- endmacro %}

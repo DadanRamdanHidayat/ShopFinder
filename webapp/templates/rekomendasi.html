@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+{% from "components/rekomendasi_results.html" import rec_results %}
+
+{% block title %}ShopFinder — Rekomendasi Produk{% endblock %}
+
+{% block content %}
+{%- set pill_on = "priority-pill px-3.5 py-1.5 rounded-full bg-secondary text-on-secondary font-label text-label-md transition-colors duration-state-change cursor-pointer" -%}
+{%- set pill_off = "priority-pill px-3.5 py-1.5 rounded-full bg-surface-subtle border border-outline-variant text-on-surface font-label text-label-md hover:border-secondary transition-colors duration-state-change cursor-pointer" -%}
+        <main id="rekomendasi" class="flex-1">
+            <!-- Hero Section -->
+            <section class="bg-surface border-b border-outline-variant">
+                <div
+                    class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12 grid grid-cols-1 lg:grid-cols-12 items-center gap-gutter-xl">
+                    <div class="lg:col-span-7 flex flex-col gap-gutter-md">
+                        <h1 data-design-text-token="display-lg"
+                            class="font-headline text-display-lg-mobile lg:text-display-lg text-primary text-balance">
+                            Temukan Produk Terbaik Untukmu
+                        </h1>
+                        <p data-design-text-token="body-lg"
+                            class="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty">
+                            Dapatkan rekomendasi cerdas berdasarkan kebutuhan dan budget kamu.
+                        </p>
+                        <div class="flex flex-wrap items-center gap-gutter-md pt-1">
+                            <div
+                                class="inline-flex items-center gap-gutter-xs px-3 py-1.5 rounded-full bg-accent-container text-on-accent-container">
+                                <i data-lucide="badge-check" class="w-4 h-4" aria-hidden="true"></i>
+                                <span data-design-text-token="label-md" class="font-label text-label-md">Perbandingan
+                                    harga otomatis</span>
+                            </div>
+                            <div
+                                class="inline-flex items-center gap-gutter-xs px-3 py-1.5 rounded-full bg-secondary-container text-on-secondary-container">
+                                <i data-lucide="sparkles" class="w-4 h-4" aria-hidden="true"></i>
+                                <span data-design-text-token="label-md" class="font-label text-label-md">Skor kecocokan
+                                    cerdas</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-5">
+                        <div class="rounded-lg bg-surface-subtle border border-outline-variant p-3 shadow-sm">
+                            <img src="{{ url_for('static', filename='foto/banner.png') }}"
+                                alt="Ilustrasi asisten rekomendasi belanja pintar ShopFinder"
+                                class="w-full aspect-[4/3] object-cover rounded-md" style="object-position: 78% center">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Recommendation Preferences Input Panel -->
+            <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-4">
+                <form id="pref-form" action="/rekomendasi" method="get"
+                    class="bg-surface border border-outline-variant rounded-lg p-6 shadow-sm flex flex-col gap-gutter-lg">
+                    <div class="flex items-center gap-gutter-sm pb-4 border-b border-outline-variant">
+                        <span
+                            class="w-9 h-9 rounded bg-secondary-container text-secondary flex items-center justify-center shrink-0">
+                            <i data-lucide="sliders" class="w-5 h-5" aria-hidden="true"></i>
+                        </span>
+                        <div>
+                            <h2 data-design-text-token="headline-md"
+                                class="font-headline text-headline-md text-primary">Preferensi Rekomendasi</h2>
+                            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+                                Sesuaikan kriteria di bawah ini untuk menemukan pilihan paling pas.{% if from_prefs %} Nilai awal diambil dari preferensi di Profil.{% endif %}</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+                        <!-- Category Dropdown -->
+                        <div class="flex flex-col gap-gutter-xs">
+                            <label for="pref-category" data-design-text-token="label-md"
+                                class="font-label text-label-md text-on-surface">Kategori Produk</label>
+                            <select id="pref-category" name="category"
+                                class="rounded border-outline-variant bg-surface-subtle text-body-md text-on-surface focus:border-secondary focus:ring-secondary">
+                                <option value="all"{% if inp.category == 'all' %} selected{% endif %}>Semua Kategori</option>
+                                {%- for key, info in ui_categories.items() %}
+                                <option value="{{ key }}"{% if inp.category == key %} selected{% endif %}>{{ info.label }}</option>
+                                {%- endfor %}
+                            </select>
+                        </div>
+                        <!-- Maximum Budget -->
+                        <div class="flex flex-col gap-gutter-xs">
+                            <label for="pref-budget" data-design-text-token="label-md"
+                                class="font-label text-label-md text-on-surface">Budget Maksimal (Rp)</label>
+                            <input id="pref-budget" name="budget" type="number" min="1" step="1000" value="{{ inp.budget }}" placeholder="Contoh: 5000000"
+                                class="rounded border-outline-variant bg-surface-subtle text-body-md text-on-surface focus:border-secondary focus:ring-secondary tabular-nums">
+                        </div>
+                        <!-- Minimum Rating -->
+                        <div class="flex flex-col gap-gutter-xs">
+                            <label for="pref-rating" data-design-text-token="label-md"
+                                class="font-label text-label-md text-on-surface">Rating Minimal</label>
+                            <select id="pref-rating" name="rating"
+                                class="rounded border-outline-variant bg-surface-subtle text-body-md text-on-surface focus:border-secondary focus:ring-secondary">
+                                <option value="4.8"{% if inp.rating == 4.8 %} selected{% endif %}>4.8+ Bintang</option>
+                                <option value="4.5"{% if inp.rating == 4.5 %} selected{% endif %}>4.5+ Bintang</option>
+                                <option value="4.0"{% if inp.rating == 4.0 %} selected{% endif %}>4.0+ Bintang</option>
+                            </select>
+                        </div>
+                        <!-- Preferred Marketplace -->
+                        <div class="flex flex-col gap-gutter-xs">
+                            <label for="pref-marketplace" data-design-text-token="label-md"
+                                class="font-label text-label-md text-on-surface">Marketplace Pilihan</label>
+                            <select id="pref-marketplace" name="marketplace"
+                                class="rounded border-outline-variant bg-surface-subtle text-body-md text-on-surface focus:border-secondary focus:ring-secondary">
+                                {%- for value, label in [("all", "Semua Marketplace"), ("Tokopedia", "Tokopedia"), ("Shopee", "Shopee"), ("Lazada", "Lazada"), ("TikTok Shop", "TikTok Shop")] %}
+                                <option value="{{ value }}"{% if inp.marketplace_value == value %} selected{% endif %}>{{ label }}</option>
+                                {%- endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <!-- Product Priority Selection + Submit CTA -->
+                    <div
+                        class="flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-md pt-2 border-t border-outline-variant">
+                        <div class="flex flex-col sm:flex-row sm:items-center gap-gutter-sm">
+                            <span data-design-text-token="label-md"
+                                class="font-label text-label-md text-on-surface shrink-0">Prioritas Produk:</span>
+                            <div class="flex flex-wrap items-center gap-gutter-sm" role="radiogroup"
+                                aria-label="Prioritas produk">
+                                {%- for p in priorities %}
+                                <button type="button" data-priority="{{ p }}" role="radio" aria-checked="{{ 'true' if inp.priority == p else 'false' }}"
+                                    class="{{ pill_on if inp.priority == p else pill_off }}">{{ p }}</button>
+                                {%- endfor %}
+                            </div>
+                            <input type="hidden" id="pref-priority" name="priority" value="{{ inp.priority }}">
+                        </div>
+                        <button type="submit" data-component-id="button-primary" data-component-type="button"
+                            data-component-variant="primary"
+                            class="inline-flex items-center justify-center gap-gutter-sm px-6 py-2.5 rounded bg-secondary text-on-secondary hover:bg-primary transition-colors duration-state-change shrink-0 cursor-pointer">
+                            <i data-lucide="sparkles" class="w-4 h-4" aria-hidden="true"></i>
+                            <span data-design-text-token="label-lg" class="font-label text-label-lg">Cari
+                                Rekomendasi</span>
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <div id="rec-results-wrap" aria-live="polite">
+{{ rec_results(res) }}
+            </div>
+
+            <!-- Recommendation Explanation Section -->
+            <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-12">
+                <div class="bg-surface border border-outline-variant rounded-lg p-6 shadow-sm">
+                    <div class="mb-5">
+                        <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-primary">
+                            Bagaimana ShopFinder Memilih Rekomendasi?</h2>
+                        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+                            Setiap produk dinilai secara transparan berdasarkan empat faktor utama agar kamu belanja
+                            lebih yakin.</p>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+                        <div
+                            class="p-4 rounded-md bg-surface-subtle border border-outline-variant flex flex-col gap-gutter-xs">
+                            <div class="flex items-center gap-gutter-sm text-accent-dark">
+                                <i data-lucide="badge-dollar-sign" class="w-5 h-5" aria-hidden="true"></i>
+                                <h3 data-design-text-token="title-md" class="font-title text-title-md text-primary">
+                                    Harga Kompetitif</h3>
+                            </div>
+                            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+                                Membandingkan total bayar (termasuk ongkir, biaya layanan, dan voucher) dengan
+                                penawaran lain di berbagai marketplace, dikoreksi risiko toko (TER).</p>
+                        </div>
+                        <div
+                            class="p-4 rounded-md bg-surface-subtle border border-outline-variant flex flex-col gap-gutter-xs">
+                            <div class="flex items-center gap-gutter-sm text-warning">
+                                <i data-lucide="star" class="w-5 h-5" aria-hidden="true"></i>
+                                <h3 data-design-text-token="title-md" class="font-title text-title-md text-primary">
+                                    Rating Pembeli</h3>
+                            </div>
+                            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+                                Hanya penawaran dengan rating di atas batas minimal yang kamu pilih dan stok tersedia
+                                yang ikut dinilai.</p>
+                        </div>
+                        <div
+                            class="p-4 rounded-md bg-surface-subtle border border-outline-variant flex flex-col gap-gutter-xs">
+                            <div class="flex items-center gap-gutter-sm text-secondary">
+                                <i data-lucide="shield-check" class="w-5 h-5" aria-hidden="true"></i>
+                                <h3 data-design-text-token="title-md" class="font-title text-title-md text-primary">
+                                    Kualitas &amp; Garansi</h3>
+                            </div>
+                            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+                                Mengutamakan toko dengan skor kepercayaan tinggi dan Official Store; diskon yang
+                                diduga palsu dikenai penalti skor.</p>
+                        </div>
+                        <div
+                            class="p-4 rounded-md bg-surface-subtle border border-outline-variant flex flex-col gap-gutter-xs">
+                            <div class="flex items-center gap-gutter-sm text-primary">
+                                <i data-lucide="flame" class="w-5 h-5" aria-hidden="true"></i>
+                                <h3 data-design-text-token="title-md" class="font-title text-title-md text-primary">
+                                    Popularitas</h3>
+                            </div>
+                            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+                                Mempertimbangkan total penjualan di semua marketplace untuk memastikan produk
+                                teruji. Seluruh data adalah simulasi.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{{ url_for('static', filename='js/rekomendasi.js') }}?v={{ asset_version }}"></script>
+{% endblock %}

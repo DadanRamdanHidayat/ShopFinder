@@ -1,0 +1,22 @@
+{#- Keadaan kosong (tidak ada hasil / wishlist kosong / data belum ada).
+    Pakai: {% from "components/empty_state.html" import empty_state %}
+           {{ empty_state("Produk tidak ditemukan", "Coba ubah filter.", icon="search-x",
+                          action_label="Reset Filter", action_id="reset-filters-empty") }}
+    action_href -> tautan; action_id -> tombol (ditangani JS halaman). -#}
+{% macro empty_state(title, message, icon="search-x", action_label=None, action_href=None, action_id=None, extra_class="") -%}
+<div data-component-id="empty-state" role="status"
+    class="{{ extra_class }} bg-surface border border-outline-variant rounded-md p-gutter-xl shadow-sm flex flex-col items-center text-center gap-gutter-sm">
+    <span class="w-14 h-14 rounded-full bg-secondary-container text-secondary flex items-center justify-center">
+        <i data-lucide="{{ icon }}" class="w-7 h-7" aria-hidden="true"></i>
+    </span>
+    <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-primary">{{ title }}</h3>
+    <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant max-w-md">{{ message }}</p>
+    {%- if action_label and action_href %}
+    <a href="{{ action_href }}"
+        class="mt-2 inline-flex items-center gap-gutter-sm px-5 py-2.5 rounded bg-secondary text-on-secondary hover:bg-primary font-label text-label-lg transition-colors duration-state-change">{{ action_label }}</a>
+    {%- elif action_label %}
+    <button type="button"{% if action_id %} id="{{ action_id }}"{% endif %}
+        class="mt-2 inline-flex items-center gap-gutter-sm px-5 py-2.5 rounded bg-secondary text-on-secondary hover:bg-primary font-label text-label-lg transition-colors duration-state-change cursor-pointer">{{ action_label }}</button>
+    {%- endif %}
+</div>
+{%- endmacro %}

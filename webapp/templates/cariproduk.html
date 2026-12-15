@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+{% from "components/searchbar.html" import searchbar %}
+{% from "components/product_card.html" import result_grid %}
+{% from "components/pagination.html" import pagination %}
+
+{% block title %}ShopFinder — Cari Produk{% endblock %}
+
+{% block content %}
+        <main id="cari-produk" class="flex-1">
+
+            <!-- Search Header -->
+            <section class="bg-surface border-b border-outline-variant">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col gap-gutter-md">
+                    <div class="flex flex-col gap-gutter-xs">
+                        <h1 data-design-text-token="headline-lg"
+                            class="font-headline text-headline-lg text-primary text-balance">
+                            Temukan Produk yang Kamu Cari
+                        </h1>
+                        <p data-design-text-token="body-lg"
+                            class="font-body text-body-lg text-on-surface-variant text-pretty">
+                            Cari dan temukan produk terbaik dari berbagai marketplace.
+                        </p>
+                    </div>
+
+                    <!-- COMPONENT: searchbar-standard -->
+                    {{ searchbar("search-page-form", "search-page-input", "Cari produk, merek, atau kategori...", value=f.q, width="max-w-3xl") }}
+
+                    <!-- Search History Suggestions -->
+                    <div class="flex flex-wrap items-center gap-gutter-sm">
+                        <span class="inline-flex items-center gap-1.5 text-on-surface-variant">
+                            <i data-lucide="history" class="w-4 h-4" aria-hidden="true"></i>
+                            <span data-design-text-token="label-md" class="font-label text-label-md">Riwayat
+                                pencarian:</span>
+                        </span>
+                        {%- for label, query in history_chips %}
+                        <button type="button" data-history-query="{{ query }}"
+                            class="history-chip px-3 py-1 rounded-full bg-surface-subtle border border-outline-variant text-label-md font-label text-primary hover:bg-secondary-container hover:border-secondary transition-colors duration-state-change cursor-pointer">{{ label }}</button>
+                        {%- endfor %}
+                    </div>
+                </div>
+            </section>
+
+            <!-- Main Two-Column Content: Filters Sidebar + Search Results Grid -->
+            <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+
+                    <!-- Mobile Filter Toggle -->
+                    <div class="lg:hidden flex items-center justify-between">
+                        <button id="mobile-filter-toggle" type="button" aria-expanded="false"
+                            aria-controls="filter-sidebar"
+                            class="inline-flex items-center gap-gutter-sm px-4 py-2.5 rounded bg-surface border border-outline-variant text-primary font-label text-label-lg hover:bg-surface-container cursor-pointer">
+                            <i data-lucide="sliders-horizontal" class="w-4 h-4" aria-hidden="true"></i>
+                            <span>Filter Pencarian</span>
+                        </button>
+                    </div>
+
+                    <!-- Left Sidebar: Search Filters -->
+                    <aside id="filter-sidebar" aria-label="Filter pencarian"
+                        class="hidden lg:block lg:col-span-3 bg-surface border border-outline-variant rounded-md p-5 shadow-sm">
+                        <div
+                            class="flex items-center justify-between gap-gutter-sm pb-4 border-b border-outline-variant">
+                            <div class="flex items-center gap-gutter-sm">
+                                <i data-lucide="sliders-horizontal" class="w-4 h-4 text-primary" aria-hidden="true"></i>
+                                <h2 data-design-text-token="title-md" class="font-headline text-title-md text-primary">
+                                    Filter Pencarian</h2>
+                            </div>
+                            <button id="reset-filters-btn" type="button"
+                                class="text-label-md font-label text-secondary hover:text-primary cursor-pointer">
+                                Reset Filter
+                            </button>
+                        </div>
+
+                        <div class="flex flex-col gap-gutter-lg pt-4">
+                            <!-- Product Category -->
+                            <fieldset class="flex flex-col gap-gutter-sm">
+                                <legend data-design-text-token="label-lg"
+                                    class="font-label text-label-lg text-on-surface mb-1">Kategori Produk</legend>
+                                {%- for key, info in ui_categories.items() %}
+                                <label class="flex items-center gap-gutter-sm cursor-pointer">
+                                    <input type="checkbox" name="category" value="{{ key }}"{% if key in f.kategori %} checked{% endif %}
+                                        class="filter-input rounded border-outline text-secondary focus:ring-secondary">
+                                    <span data-design-text-token="body-md"
+                                        class="font-body text-body-md text-on-surface">{{ info.label }}</span>
+                                </label>
+                                {%- endfor %}
+                            </fieldset>
+
+                            <!-- Minimum & Maximum Price -->
+                            <fieldset class="flex flex-col gap-gutter-sm pt-4 border-t border-outline-variant">
+                                <legend data-design-text-token="label-lg"
+                                    class="font-label text-label-lg text-on-surface mb-1">Rentang Harga (Rp)</legend>
+                                <div class="grid grid-cols-2 gap-gutter-sm">
+                                    <div>
+                                        <label for="price-min" class="sr-only">Harga Minimum</label>
+                                        <input id="price-min" type="number" placeholder="Min" min="0" step="1000"
+                                            value="{{ f.price_min|int if f.price_min else '' }}"
+                                            class="filter-input w-full rounded border-outline-variant bg-surface-subtle text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-secondary focus:ring-secondary tabular-nums">
+                                    </div>
+                                    <div>
+                                        <label for="price-max" class="sr-only">Harga Maksimum</label>
+                                        <input id="price-max" type="number" placeholder="Maks" min="0" step="1000"
+                                            value="{{ f.price_max|int if f.price_max else '' }}"
+                                            class="filter-input w-full rounded border-outline-variant bg-surface-subtle text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-secondary focus:ring-secondary tabular-nums">
+                                    </div>
+                                </div>
+                            </fieldset>
+
+                            <!-- Marketplace Selection -->
+                            <fieldset class="flex flex-col gap-gutter-sm pt-4 border-t border-outline-variant">
+                                <legend data-design-text-token="label-lg"
+                                    class="font-label text-label-lg text-on-surface mb-1">Marketplace</legend>
+                                {%- for code in ["shopee", "tokopedia", "lazada", "tiktok"] %}
+                                <label class="flex items-center gap-gutter-sm cursor-pointer">
+                                    <input type="checkbox" name="marketplace" value="{{ store_labels[code] }}"{% if code in f.marketplace %} checked{% endif %}
+                                        class="filter-input rounded border-outline text-secondary focus:ring-secondary">
+                                    <span data-design-text-token="body-md"
+                                        class="font-body text-body-md text-on-surface">{{ store_labels[code] }}</span>
+                                </label>
+                                {%- endfor %}
+                            </fieldset>
+
+                            <!-- Minimum Rating -->
+                            <fieldset class="flex flex-col gap-gutter-sm pt-4 border-t border-outline-variant">
+                                <legend data-design-text-token="label-lg"
+                                    class="font-label text-label-lg text-on-surface mb-1">Rating Minimal</legend>
+                                {%- for r in [4.8, 4.5] %}
+                                <label class="flex items-center gap-gutter-sm cursor-pointer">
+                                    <input type="radio" name="rating" value="{{ r }}"{% if f.rating == r %} checked{% endif %}
+                                        class="filter-input border-outline text-secondary focus:ring-secondary">
+                                    <span class="inline-flex items-center gap-1 text-body-md text-on-surface">
+                                        <i data-lucide="star" class="w-4 h-4 text-warning fill-warning"
+                                            aria-hidden="true"></i>
+                                        <span>{{ r }} ke atas</span>
+                                    </span>
+                                </label>
+                                {%- endfor %}
+                                <label class="flex items-center gap-gutter-sm cursor-pointer">
+                                    <input type="radio" name="rating" value="0"{% if not f.rating %} checked{% endif %}
+                                        class="filter-input border-outline text-secondary focus:ring-secondary">
+                                    <span data-design-text-token="body-md"
+                                        class="font-body text-body-md text-on-surface">Semua rating</span>
+                                </label>
+                            </fieldset>
+
+                            <!-- Discount Filter -->
+                            <fieldset class="flex flex-col gap-gutter-sm pt-4 border-t border-outline-variant">
+                                <legend data-design-text-token="label-lg"
+                                    class="font-label text-label-lg text-on-surface mb-1">Filter Diskon</legend>
+                                <label class="flex items-center gap-gutter-sm cursor-pointer" title="Diskon asli dibanding median riwayat harga; diskon palsu tidak dihitung">
+                                    <input id="filter-discount-20" type="checkbox"{% if f.diskon20 %} checked{% endif %}
+                                        class="filter-input rounded border-outline text-secondary focus:ring-secondary">
+                                    <span data-design-text-token="body-md"
+                                        class="font-body text-body-md text-on-surface">Diskon minimal 20%</span>
+                                </label>
+                            </fieldset>
+
+                            <!-- Availability -->
+                            <fieldset class="flex flex-col gap-gutter-sm pt-4 border-t border-outline-variant">
+                                <legend data-design-text-token="label-lg"
+                                    class="font-label text-label-lg text-on-surface mb-1">Ketersediaan</legend>
+                                <label class="flex items-center gap-gutter-sm cursor-pointer">
+                                    <input id="filter-stock" type="checkbox"{% if f.stok %} checked{% endif %}
+                                        class="filter-input rounded border-outline text-secondary focus:ring-secondary">
+                                    <span data-design-text-token="body-md"
+                                        class="font-body text-body-md text-on-surface">Stok Tersedia</span>
+                                </label>
+                                <label class="flex items-center gap-gutter-sm cursor-pointer">
+                                    <input id="filter-official" type="checkbox"{% if f.official %} checked{% endif %}
+                                        class="filter-input rounded border-outline text-secondary focus:ring-secondary">
+                                    <span data-design-text-token="body-md"
+                                        class="font-body text-body-md text-on-surface">Official Store</span>
+                                </label>
+                            </fieldset>
+
+                            <button id="reset-filters-bottom" type="button"
+                                class="w-full py-2.5 px-4 rounded border border-outline-variant bg-surface-subtle text-primary font-label text-label-lg hover:bg-secondary-container transition-colors duration-state-change cursor-pointer">
+                                Reset Filter
+                            </button>
+                        </div>
+                    </aside>
+
+                    <!-- Right Area: Search Results -->
+                    <div class="lg:col-span-9 flex flex-col gap-gutter-lg">
+                        <!-- Results Header & Sorting -->
+                        <div
+                            class="bg-surface border border-outline-variant rounded-md px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md shadow-sm">
+                            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">
+                                Menampilkan <span id="result-count"
+                                    class="font-label text-label-lg text-primary tabular-nums">{{ result["items"]|length }}</span> dari <span id="result-total"
+                                    class="font-label text-label-lg text-primary tabular-nums">{{ result.total|angka }}</span> produk
+                                ditemukan
+                            </p>
+
+                            <div class="flex items-center gap-gutter-sm">
+                                <label for="sort-select" data-design-text-token="label-md"
+                                    class="font-label text-label-md text-on-surface-variant shrink-0">Urutkan:</label>
+                                <select id="sort-select"
+                                    class="rounded border-outline-variant bg-surface-subtle text-label-md font-label text-on-surface focus:border-secondary focus:ring-secondary py-2 pr-8">
+                                    {%- for value, label in sorts.items() %}
+                                    <option value="{{ value }}"{% if f.sort == value %} selected{% endif %}>{{ label }}</option>
+                                    {%- endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Product Grid -->
+                        <div id="product-grid" aria-live="polite"
+                            class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-gutter-md items-stretch">
+                            {{ result_grid(result, saved, f) }}
+                        </div>
+
+                        <!-- Pagination -->
+                        <nav id="pagination" aria-label="Paginasi hasil pencarian"
+                            class="pt-4 flex items-center justify-center gap-gutter-sm">
+                            {{ pagination(result, window) }}
+                        </nav>
+                    </div>
+
+                </div>
+            </section>
+
+        </main>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{{ url_for('static', filename='js/cari.js') }}?v={{ asset_version }}"></script>
+{% endblock %}

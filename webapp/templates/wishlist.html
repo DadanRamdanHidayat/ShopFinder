@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block title %}ShopFinder — Wishlist{% endblock %}
+
+{% block content %}
+        <main id="wishlist" class="flex-1">
+            <!-- Wishlist Header -->
+            <section class="bg-surface border-b border-outline-variant">
+                <div
+                    class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+                    <div class="flex flex-col gap-gutter-xs">
+                        <h1 data-design-text-token="headline-lg"
+                            class="font-headline text-headline-lg text-primary text-balance">
+                            Produk Favorit Kamu
+                        </h1>
+                        <p data-design-text-token="body-lg"
+                            class="font-body text-body-lg text-on-surface-variant text-pretty">
+                            Simpan dan pantau produk yang ingin kamu beli.
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-gutter-sm">
+                        <div
+                            class="inline-flex items-center gap-gutter-sm px-4 py-2 rounded-md bg-secondary-container text-on-secondary-container">
+                            <i data-lucide="heart" class="w-4 h-4 text-secondary" aria-hidden="true"></i>
+                            <span data-design-text-token="label-lg" class="font-label text-label-lg tabular-nums"><span
+                                    id="wishlist-count">{{ count }}</span> Produk Tersimpan</span>
+                        </div>
+                        <button id="toggle-empty-preview" type="button"
+                            class="px-3.5 py-2 rounded border border-outline-variant bg-surface text-on-surface-variant hover:text-primary hover:bg-surface-subtle font-label text-label-md transition-colors duration-state-change cursor-pointer">
+                            Lihat State Kosong
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Wishlist Filters -->
+            <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-2">
+                <div class="flex flex-wrap items-center gap-gutter-sm" role="tablist" aria-label="Filter wishlist">
+                    {%- set pill_on = "wl-filter px-4 py-2 rounded-full bg-secondary text-on-secondary font-label text-label-md transition-colors duration-state-change cursor-pointer" -%}
+                    {%- set pill_off = "wl-filter px-4 py-2 rounded-full bg-surface border border-outline-variant text-on-surface hover:border-secondary font-label text-label-md transition-colors duration-state-change cursor-pointer" -%}
+                    {%- for key, label in [("all", "Semua Produk"), ("lowest", "Harga Termurah"), ("rating", "Rating Tertinggi"), ("recent", "Baru Ditambahkan")] %}
+                    <button type="button" data-sort="{{ key }}" role="tab" aria-selected="{{ 'true' if loop.first else 'false' }}"
+                        class="{{ pill_on if loop.first else pill_off }}">
+                        {{ label }}
+                    </button>
+                    {%- endfor %}
+                </div>
+            </section>
+
+            <!-- Wishlist Product Grid -->
+            <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-12">
+                <div id="wishlist-grid"
+                    class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch{{ ' hidden' if not items }}">
+                    {%- for it in items %}
+                    <!-- Card {{ loop.index }}: Harga {{ it.status|title }} -->
+                    <article data-component-id="card-action" data-component-type="card" data-component-variant="action"
+                        data-product-id="{{ it.product_id }}" data-price="{{ it.current|int }}" data-rating="{{ it.rating }}" data-order="{{ it.order }}"
+                        class="wl-card h-full bg-surface border border-outline-variant rounded-md p-4 shadow-sm flex flex-col justify-between gap-gutter-md">
+                        <header class="flex flex-col gap-gutter-sm">
+                            <div class="relative aspect-[4/3] w-full rounded bg-surface-subtle overflow-hidden">
+                                <img src="{{ media_url(it.image) }}" loading="lazy"
+                                    alt="{{ it.full_title }}" class="w-full h-full object-cover">
+                                {%- if it.status == 'turun' %}
+                                <span
+                                    class="absolute top-2 left-2 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-accent-dark text-on-accent-dark font-label text-label-sm">
+                                    <i data-lucide="trending-down" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                                    <span>Harga Turun</span>
+                                </span>
+                                {%- elif it.status == 'naik' %}
+                                <span
+                                    class="absolute top-2 left-2 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-error text-on-error font-label text-label-sm">
+                                    <i data-lucide="trending-up" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                                    <span>Harga Naik</span>
+                                </span>
+                                {%- else %}
+                                <span
+                                    class="absolute top-2 left-2 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm">
+                                    <i data-lucide="minus" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                                    <span>Harga Stabil</span>
+                                </span>
+                                {%- endif %}
+                                <button type="button" aria-label="Hapus dari wishlist" data-product-id="{{ it.product_id }}"
+                                    class="remove-wl-btn absolute top-2 right-2 w-8 h-8 rounded-full bg-surface border border-outline-variant text-on-surface-variant hover:text-error flex items-center justify-center transition-colors duration-state-change cursor-pointer">
+                                    <i data-lucide="trash-2" class="w-4 h-4" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">
+                                {{ it.full_title }}</h2>
+                            <div class="flex items-center justify-between gap-gutter-xs">
+                                <div class="flex items-center gap-1">
+                                    <i data-lucide="star" class="w-4 h-4 text-warning fill-warning"
+                                        aria-hidden="true"></i>
+                                    <span class="font-label text-label-md text-on-surface tabular-nums">{{ "%.1f"|format(it.rating) }}</span>
+                                </div>
+                                <span class="font-label text-label-md text-primary">{{ it.store_label }}</span>
+                            </div>
+                        </header>
+                        <div class="flex flex-col gap-gutter-xs">
+                            <span data-design-text-token="title-lg" title="Total bayar termurah saat ini"
+                                class="font-headline text-title-lg {{ 'text-accent-dark' if it.status == 'turun' else ('text-primary' if it.status == 'stabil' else 'text-on-surface') }} tabular-nums">{{ it.current|rupiah }}</span>
+                            <div class="flex flex-wrap items-center gap-gutter-sm">
+                                {%- if it.status == 'turun' %}
+                                <span
+                                    class="font-body text-body-sm text-on-surface-variant line-through tabular-nums">{{ it.added_price|rupiah }}</span>
+                                <span
+                                    class="px-2 py-0.5 rounded-full bg-accent-container text-on-accent-container font-label text-label-sm tabular-nums">Turun
+                                    {{ it.diff|rupiah }}</span>
+                                {%- elif it.status == 'naik' %}
+                                <span class="font-body text-body-sm text-on-surface-variant tabular-nums">Sebelumnya
+                                    {{ it.added_price|rupiah }}</span>
+                                <span
+                                    class="px-2 py-0.5 rounded-full bg-error text-on-error font-label text-label-sm tabular-nums">+{{ it.diff|rupiah }}</span>
+                                {%- else %}
+                                <span class="font-body text-body-sm text-on-surface-variant tabular-nums">Sebelumnya
+                                    {{ (it.added_price or it.current)|rupiah }}</span>
+                                <span
+                                    class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface-container font-label text-label-sm">Tetap</span>
+                                {%- endif %}
+                                {%- if not it.in_stock %}
+                                <span class="px-2 py-0.5 rounded-full bg-surface-container text-error font-label text-label-sm">Stok habis</span>
+                                {%- endif %}
+                            </div>
+                        </div>
+                        <footer class="pt-3 border-t border-outline-variant flex flex-col gap-gutter-xs">
+                            <button type="button" data-href="/bandingkan/{{ it.product_id }}#perbandingan-harga"
+                                class="w-full py-2 px-3 rounded bg-secondary text-on-secondary hover:bg-primary font-label text-label-md transition-colors duration-state-change cursor-pointer">
+                                Bandingkan Harga
+                            </button>
+                            <button type="button" data-href="/bandingkan/{{ it.product_id }}"
+                                class="w-full py-2 px-3 rounded border border-outline-variant bg-surface-subtle text-primary hover:bg-secondary-container font-label text-label-md transition-colors duration-state-change cursor-pointer">
+                                Lihat Detail
+                            </button>
+                        </footer>
+                    </article>
+                    {%- endfor %}
+                </div>
+
+                <!-- Empty State (Shown when 0 items or toggled) -->
+                <div id="empty-wishlist-state"
+                    class="{{ '' if not items else 'hidden ' }}bg-surface border border-outline-variant rounded-lg p-10 text-center max-w-xl mx-auto shadow-sm">
+                    <img src="{{ url_for('static', filename='foto/banner.png') }}"
+                        alt="Ilustrasi wishlist kosong" class="w-56 aspect-[4/3] object-cover rounded-md mx-auto mb-5" style="object-position: 78% center">
+                    <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-primary mb-2">
+                        Belum ada produk favorit.</h2>
+                    <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant mb-6">
+                        Mulai simpan produk yang kamu inginkan.</p>
+                    <a href="/cari"
+                        class="inline-flex items-center justify-center gap-gutter-sm px-6 py-2.5 rounded bg-secondary text-on-secondary hover:bg-primary font-label text-label-lg transition-colors duration-state-change">
+                        <i data-lucide="search" class="w-4 h-4" aria-hidden="true"></i>
+                        <span>Cari Produk</span>
+                    </a>
+                </div>
+            </section>
+        </main>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{{ url_for('static', filename='js/wishlist.js') }}?v={{ asset_version }}"></script>
+{% endblock %}

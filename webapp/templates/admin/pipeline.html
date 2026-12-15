@@ -1,0 +1,58 @@
+{% extends "admin/layout.html" %}
+{% block admin_body %}
+{%- set card = "bg-surface border border-outline-variant rounded-lg p-6 shadow-sm" -%}
+{%- set g = st.gold -%}
+<section class="{{ card }}">
+    <h2 class="font-headline text-headline-md text-primary">Pipeline & Data</h2>
+    <p class="font-body text-body-sm text-on-surface-variant">Bronze → Silver → Gold → Neon. Gold terakhir diperbarui: <strong>{{ st.meta.get('generated_at', '-') }}</strong>.</p>
+    <div class="grid grid-cols-2 sm:grid-cols-5 gap-gutter-sm pt-4">
+        {%- for label, key in [("Produk", "gold_products"), ("Penawaran", "gold_offers"), ("Toko", "gold_stores"), ("Timing", "gold_timing"), ("Riwayat", "gold_history")] %}
+        <div class="rounded bg-surface-subtle border border-outline-variant px-3 py-2">
+            <div class="font-label text-label-sm text-on-surface-variant">{{ label }}</div>
+            <div class="font-headline text-title-lg text-primary tabular-nums">{{ g[key]|angka }}</div>
+        </div>
+        {%- endfor %}
+    </div>
+</section>
+
+<section class="{{ card }}">
+    <h3 class="font-headline text-title-lg text-primary">Kualitas data</h3>
+    <p class="font-body text-body-md text-on-surface-variant pb-3">
+        {{ st.fake.fake_n|angka }} dari {{ st.fake.disc_n|angka }} penawaran berdiskon terdeteksi <strong>diskon palsu</strong>;
+        {{ st.fake.out_n|angka }} penawaran stok habis.</p>
+    <div class="overflow-x-auto">
+        <table class="w-full text-left font-body text-body-md">
+            <thead><tr class="text-on-surface-variant font-label text-label-md border-b border-outline-variant">
+                <th class="py-2 pr-3">Toko</th><th class="py-2 pr-3 text-right">Trust</th><th class="py-2 pr-3 text-right">Fake rate</th><th class="py-2 pr-3 text-right">Penawaran</th><th class="py-2 text-right">Berdiskon</th>
+            </tr></thead>
+            <tbody class="divide-y divide-outline-variant">
+                {%- for s in st.stores %}
+                <tr><td class="py-2 pr-3 font-label text-label-lg">{{ s.name }}</td>
+                    <td class="py-2 pr-3 text-right tabular-nums">{{ s.trust|desimal }}</td>
+                    <td class="py-2 pr-3 text-right tabular-nums">{{ (s.fake_rate or 0)|persen(0) }}</td>
+                    <td class="py-2 pr-3 text-right tabular-nums">{{ s.n|angka }}</td>
+                    <td class="py-2 text-right tabular-nums">{{ s.n_disc|angka }}</td></tr>
+                {%- endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="{{ card }}" id="pipeline-box" data-status="{{ run.status }}">
+    <div class="flex flex-wrap items-center justify-between gap-gutter-md pb-3">
+        <div>
+            <h3 class="font-headline text-title-lg text-primary">Bangun ulang data</h3>
+            <p class="font-body text-body-sm text-on-surface-variant">Membuat ulang Bronze, Silver, Gold lalu menulis ke Neon dalam satu transaksi (gagal = data lama utuh).
+                Perubahan toko dan produk tersembunyi tetap dipertahankan. Butuh beberapa menit.</p>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+            <span id="pipeline-status" class="inline-flex px-2.5 py-0.5 rounded-full bg-surface-container font-label text-label-sm">{{ {'idle': 'Siap', 'running': 'Berjalan…', 'ok': 'Selesai', 'error': 'Gagal'}[run.status] }}</span>
+            <button id="pipeline-run" type="button"{% if not run.available or run.status == 'running' %} disabled{% endif %}
+                data-confirm="Jalankan pipeline sekarang? Data Gold di Neon akan diperbarui."
+                class="px-5 py-2 rounded bg-secondary text-on-secondary hover:bg-primary disabled:opacity-50 disabled:cursor-not-allowed font-label text-label-lg cursor-pointer">Jalankan pipeline</button>
+        </div>
+    </div>
+    {%- if not run.available %}<p class="font-body text-body-sm text-error">Pipeline tidak tersedia di versi portable. Jalankan <code>python -m pipeline.run --to-neon</code> dari project.</p>{% endif %}
+    <pre id="pipeline-log" class="hidden max-h-64 overflow-auto rounded bg-primary text-on-primary p-3 font-mono text-body-sm whitespace-pre-wrap"></pre>
+</section>
+{% endblock %}

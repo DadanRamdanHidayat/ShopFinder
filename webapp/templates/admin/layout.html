@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}ShopFinder — Admin{% endblock %}
+
+{% block content %}
+{%- set item_on = "px-3.5 py-2.5 rounded bg-secondary-container text-secondary font-label text-label-lg flex items-center gap-gutter-sm" -%}
+{%- set item_off = "px-3.5 py-2.5 rounded text-on-surface-variant hover:bg-surface-subtle hover:text-primary font-label text-label-lg flex items-center gap-gutter-sm transition-colors duration-state-change" -%}
+        <main id="admin" class="flex-1">
+            <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <div class="mb-6">
+                    <h1 class="font-headline text-headline-lg text-primary">Dashboard Admin</h1>
+                    <p class="font-body text-body-md text-on-surface-variant">Kelola pengguna, data, toko, dan produk ShopFinder.</p>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+                    <aside aria-label="Menu admin" class="lg:col-span-3 bg-surface border border-outline-variant rounded-lg p-3 shadow-sm">
+                        <nav class="flex flex-col gap-gutter-xs">
+                            {%- for key, href, icon, label in [("ringkasan", "/admin", "layout-dashboard", "Ringkasan"), ("user", "/admin/user", "users", "Kelola User"), ("pipeline", "/admin/pipeline", "database", "Pipeline & Data"), ("toko", "/admin/toko", "store", "Toko & Marketplace"), ("produk", "/admin/produk", "package", "Kelola Produk")] %}
+                            <a href="{{ href }}"{% if section == key %} aria-current="page"{% endif %} class="{{ item_on if section == key else item_off }}">
+                                <i data-lucide="{{ icon }}" class="w-4 h-4 shrink-0" aria-hidden="true"></i><span>{{ label }}</span>
+                            </a>
+                            {%- endfor %}
+                        </nav>
+                    </aside>
+                    <div class="lg:col-span-9 flex flex-col gap-gutter-lg min-w-0">
+                        <div id="admin-notice" role="status" class="hidden bg-accent-container text-on-accent-container border border-accent rounded-lg px-4 py-3 font-body text-body-md"></div>
+                        {% block admin_body %}{% endblock %}
+                    </div>
+                </div>
+            </section>
+        </main>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{{ url_for('static', filename='js/admin.js') }}?v={{ asset_version }}"></script>
+{% endblock %}

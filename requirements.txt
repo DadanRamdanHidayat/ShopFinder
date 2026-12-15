@@ -1,0 +1,4 @@
+flask>=3.0
+psycopg[binary,pool]>=3.2
+python-dotenv>=1.0
+pyinstaller>=6.0   # hanya untuk membuat paket portable (build_windows.bat / build_linux_mac.sh)

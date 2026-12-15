@@ -1,0 +1,78 @@
+{#- Navbar global. Variabel: page (home|cari|rekomendasi|perbandingan|wishlist|profil),
+    nav_items, current_user, notif_count (dari context processor app.py). -#}
+{%- set link_on = "px-3 py-2 rounded bg-secondary-container text-secondary font-label text-label-lg transition-colors duration-state-change" -%}
+{%- set link_off = "px-3 py-2 rounded text-on-surface-variant hover:text-primary hover:bg-surface-subtle font-label text-label-lg transition-colors duration-state-change" -%}
+{%- set mlink_on = "px-3 py-2 rounded bg-secondary-container text-secondary font-label text-label-lg" -%}
+{%- set mlink_off = "px-3 py-2 rounded text-on-surface-variant hover:bg-surface-subtle font-label text-label-lg" -%}
+{%- if page == 'home' %}
+        <header id="site-navbar" class="nav-hidden fixed top-0 inset-x-0 z-30 bg-transparent border-b border-transparent shadow-none transition-all duration-300">
+{%- else %}
+        <header id="site-navbar" class="sticky top-0 z-30 bg-transparent border-b border-transparent shadow-none transition-all duration-300">
+{%- endif %}
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-gutter-md">
+                <!-- Brand Logo -->
+                <a href="{{ url_for_path('home') }}" class="flex items-center gap-gutter-sm shrink-0">
+                    <img src="{{ url_for('static', filename='foto/logo.png') }}" alt="ShopFinder" class="h-14 sm:h-16 w-auto -ml-3 object-contain shrink-0">
+                </a>
+
+                <!-- Primary Navigation (Desktop) -->
+                <nav aria-label="Navigasi utama" class="hidden lg:flex items-center gap-gutter-xs">
+                    {%- for item in nav_items %}
+                    <a href="{{ item.href }}"{% if page == item.key %} aria-current="page"{% endif %}
+                        class="{{ link_on if page == item.key else link_off }}">
+                        <span data-design-text-token="label-lg">{{ item.label }}</span>
+                    </a>
+                    {%- endfor %}
+                </nav>
+
+                <!-- Right Actions: Notification + Avatar + Mobile Menu -->
+                <div class="flex items-center gap-gutter-sm shrink-0">
+                    {%- if current_user and current_user.role == 'admin' %}
+                    <a href="/admin"{% if page == 'admin' %} aria-current="page"{% endif %}
+                        class="hidden sm:inline-flex items-center gap-gutter-xs px-3 py-2 rounded border border-secondary text-secondary hover:bg-secondary-container font-label text-label-lg transition-colors duration-state-change">
+                        <i data-lucide="shield-check" class="w-4 h-4" aria-hidden="true"></i><span>Admin</span>
+                    </a>
+                    {%- endif %}
+                    {%- if current_user %}
+                    <!-- COMPONENT: button-icon -->
+                    <button id="notif-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon"
+                        type="button" data-href="{{ url_for_path('wishlist') }}" aria-label="Notifikasi ({{ notif_count }} belum dibaca)" title="Harga turun di wishlist"
+                        class="relative inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface text-on-surface-variant border border-outline-variant hover:bg-surface-container hover:text-primary transition-colors duration-state-change cursor-pointer">
+                        <i data-lucide="bell" class="w-5 h-5" aria-hidden="true"></i>
+                        <!-- COMPONENT: badge-numeric -->
+                        <span id="notif-badge" data-component-id="badge-numeric" data-component-type="badge"
+                            data-component-variant="numeric" aria-hidden="true"
+                            class="absolute -top-1 -right-1 {% if notif_count %}inline-flex{% else %}hidden{% endif %} items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-error text-on-error tabular-nums">
+                            <span data-design-text-token="label-sm" class="font-label text-label-sm">{{ notif_count }}</span>
+                        </span>
+                    </button>
+
+                    <a href="{{ url_for_path('profil') }}" aria-label="Profil pengguna"{% if page == 'profil' %} aria-current="page"{% endif %}
+                        class="flex items-center gap-gutter-sm pl-1 rounded-full hover:opacity-90 transition-opacity duration-state-change">
+                        <img src="https://ui-avatars.com/api/?name={{ (current_user.full_name if current_user else 'D')|urlencode }}&background=0B2D5C&color=fff&bold=true&length=1"
+                            alt="Foto profil pengguna"
+                            class="w-9 h-9 rounded-full object-cover border border-outline-variant">
+                    </a>
+                    {%- else %}
+                    <a href="{{ url_for_path('profil') }}?tab=masuk"{% if page == 'profil' %} aria-current="page"{% endif %}
+                        class="hidden sm:inline-flex px-4 py-2 rounded border border-outline-variant bg-surface text-primary hover:bg-surface-container font-label text-label-lg transition-colors duration-state-change">Masuk</a>
+                    <a href="{{ url_for_path('profil') }}?tab=daftar"
+                        class="inline-flex px-4 py-2 rounded bg-secondary text-on-secondary hover:bg-primary font-label text-label-lg transition-colors duration-state-change">Daftar</a>
+                    {%- endif %}
+
+                    <button id="mobile-menu-btn" type="button" aria-label="Buka menu navigasi" aria-expanded="false"
+                        class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded border border-outline-variant text-on-surface hover:bg-surface-container cursor-pointer">
+                        <i data-lucide="menu" class="w-5 h-5" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Navigation Drawer -->
+            <nav id="mobile-nav" aria-label="Navigasi mobile"
+                class="hidden lg:hidden border-t border-white/50 bg-white/90 backdrop-blur-xl px-4 py-3 flex-col gap-gutter-xs">
+                {%- for item in nav_items %}
+                <a href="{{ item.href }}"{% if page == item.key %} aria-current="page"{% endif %}
+                    class="{{ mlink_on if page == item.key else mlink_off }}">{{ item.label }}</a>
+                {%- endfor %}
+            </nav>
+        </header>

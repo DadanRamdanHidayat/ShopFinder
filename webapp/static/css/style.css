@@ -1,0 +1,124 @@
+/* =====================================================================
+   ShopFinder - style.css
+   Gabungan <style> dari 6 halaman UI final (home, cariproduk, perbandingan,
+   rekomendasi, wishlist, profil). Isi aturan TIDAK diubah; tiap blok hanya
+   di-scope dengan class halaman di <body> (body.page-*) supaya aturan satu
+   halaman tidak bocor ke halaman lain (mis. #rekomendasi dipakai di Home
+   dan sebagai id <main> halaman Rekomendasi). Scope memakai :where() sehingga
+   specificity tiap aturan SAMA dengan aslinya (urutan menang vs Tailwind tidak berubah).
+   Warna/spacing/font utama tetap dari konfigurasi Tailwind di base.html.
+   ===================================================================== */
+
+/* ---------- Home (style#shopfinder-reference-refinement) ---------- */
+body:where(.page-home) { --sf-navy:#0b2d5c; --sf-blue:#1765d1; --sf-green:#16a34a; --sf-bg:#f5f8ff; }
+html:has(> body:where(.page-home)) { scroll-behavior:smooth; }
+body:where(.page-home) { font-family:'Inter',sans-serif; background:var(--sf-bg); color:#0b1c30; }
+:where(body.page-home) h1, :where(body.page-home) h2, :where(body.page-home) h3, :where(body.page-home) h4, :where(body.page-home) .font-headline, :where(body.page-home) .font-title { font-family:'Poppins',sans-serif !important; }
+:where(body.page-home) .font-body, :where(body.page-home) .font-label, :where(body.page-home) nav, :where(body.page-home) button, :where(body.page-home) input { font-family:'Inter',sans-serif; }
+:where(body.page-home) header { box-shadow:0 2px 12px rgba(11,45,92,.06) !important; }
+:where(body.page-home) header > div { min-height:72px; }
+:where(body.page-home) #site-navbar.nav-hidden { box-shadow:none !important; }
+:where(body.page-home) header nav a { position:relative; padding:12px 13px !important; border-radius:12px !important; white-space:nowrap; }
+:where(body.page-home) header nav a[aria-current="page"] { background:transparent !important; color:var(--sf-blue) !important; }
+:where(body.page-home) header nav a[aria-current="page"]:after { content:''; position:absolute; left:10px; right:10px; bottom:-12px; height:3px; border-radius:4px; background:var(--sf-blue); }
+:where(body.page-home) header nav a:not([aria-current="page"]):hover { background:#edf3ff !important; }
+:where(body.page-home) #home { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); align-content:start; }
+:where(body.page-home) #home > section:first-child, :where(body.page-home) #home > section:nth-child(2), :where(body.page-home) #home > section:last-of-type { grid-column:1/-1; width:100%; }
+:where(body.page-home) #home > section:first-child { background:#f1f5ff url('../foto/banner.png') right center / cover no-repeat; border-bottom:1px solid #e0e9fb; min-height:480px; padding-top:72px; display:flex; align-items:center; }
+:where(body.page-home) #home > section:first-child > div { width:100%; }
+:where(body.page-home) #home > section:first-child > div { padding-top:42px; padding-bottom:38px; }
+:where(body.page-home) #home h1 { font-size:clamp(2.5rem,4vw,3.35rem) !important; line-height:1.08 !important; letter-spacing:-.045em !important; font-weight:800 !important; color:var(--sf-navy); max-width:720px; }
+:where(body.page-home) #home h1::first-line { color:var(--sf-navy); }
+:where(body.page-home) #home > section:first-child p { color:#152c50; font-size:18px; line-height:1.5; }
+:where(body.page-home) #hero-search-form { border-radius:999px !important; padding:5px !important; max-width:650px; min-height:54px; box-shadow:0 5px 18px rgba(23,101,209,.08) !important; }
+:where(body.page-home) #hero-search-form input { font-size:15px; }
+:where(body.page-home) #hero-search-form button { border-radius:999px !important; padding-left:25px !important; padding-right:25px !important; }
+:where(body.page-home) .search-tag { border-radius:999px !important; background:#eef3ff !important; border-color:#dce6fa !important; }
+:where(body.page-home) #home > section:first-child .lg\:col-span-5 > div { padding:0 !important; border:0 !important; background:transparent !important; box-shadow:none !important; }
+:where(body.page-home) #home > section:first-child .lg\:col-span-5 img { width:100%; aspect-ratio:1.35/1; object-fit:contain; border-radius:24px; mix-blend-mode:multiply; }
+:where(body.page-home) #home > section:first-child .lg\:col-span-5 img + div { display:none !important; }
+:where(body.page-home) #home > section:nth-child(2) { padding-top:18px; padding-bottom:16px; }
+:where(body.page-home) #home > section:nth-child(2) > div:first-child { margin-bottom:12px !important; }
+:where(body.page-home) #home > section:nth-child(2) > div:first-child p { font-size:13px; }
+:where(body.page-home) #home > section:nth-child(2) > div:last-child { display:flex !important; flex-wrap:nowrap; gap:12px; overflow-x:auto; padding:3px 2px 10px; }
+:where(body.page-home) #home > section:nth-child(2) > div:last-child a { flex:1 0 125px; min-height:72px; justify-content:center; flex-direction:column; gap:7px; border:0 !important; border-radius:18px !important; background:#fff !important; box-shadow:0 3px 12px rgba(11,45,92,.05); text-align:center; }
+:where(body.page-home) #home > section:nth-child(2) > div:last-child a > span:first-child { width:34px; height:34px; background:#edf3ff !important; color:var(--sf-blue) !important; }
+:where(body.page-home) #home > section:nth-child(2) > div:last-child a > span:last-child { font-size:12px; }
+:where(body.page-home) #rekomendasi { grid-column:1/span 8; width:100%; padding:8px 12px 18px !important; }
+:where(body.page-home) #rekomendasi > div { padding:22px !important; border-radius:20px !important; background:linear-gradient(135deg,#123f7b,#082b5b) !important; box-shadow:0 8px 22px rgba(11,45,92,.12); }
+:where(body.page-home) #rekomendasi h2 { font-size:20px !important; }
+:where(body.page-home) #rekomendasi > div > div:first-child p { color:#dce8ff !important; }
+:where(body.page-home) #rekomendasi > div > div:first-child a { border-radius:999px !important; background:transparent !important; border:1px solid rgba(255,255,255,.8); }
+:where(body.page-home) #rekomendasi article { border-radius:15px !important; padding:12px !important; box-shadow:0 4px 14px rgba(0,0,0,.07); }
+:where(body.page-home) #rekomendasi article img { object-fit:contain !important; mix-blend-mode:multiply; }
+:where(body.page-home) #rekomendasi article h3 { font-size:13px !important; line-height:1.4 !important; min-height:38px; }
+:where(body.page-home) #rekomendasi article footer button { border-radius:999px !important; }
+:where(body.page-home) #home > section:nth-child(4) { grid-column:9/span 4; width:100%; padding:8px 12px 18px !important; }
+:where(body.page-home) #home > section:nth-child(4) > div { display:flex !important; flex-direction:column; gap:12px !important; }
+:where(body.page-home) #home > section:nth-child(4) > div > div { width:100%; grid-column:auto !important; border-radius:18px !important; padding:16px !important; }
+:where(body.page-home) #home > section:nth-child(4) > div > div:first-child { background:#e8f9ed !important; border:1px solid #c8efd4 !important; }
+:where(body.page-home) #home > section:nth-child(4) > div > div:first-child > div:first-child { align-items:flex-start; }
+:where(body.page-home) #home > section:nth-child(4) > div > div:first-child > div:first-child > div:last-child { display:none; }
+:where(body.page-home) #home > section:nth-child(4) > div > div:first-child > div:nth-child(2) { grid-template-columns:1fr !important; padding:12px !important; gap:10px !important; }
+:where(body.page-home) #home > section:nth-child(4) > div > div:first-child img { max-height:125px; object-fit:contain !important; }
+:where(body.page-home) #home > section:nth-child(4) > div > div:last-child { background:#fff; border:1px solid #e2eaf7; }
+:where(body.page-home) #home > section:nth-child(4) > div > div:last-child > div:last-child a { min-width:0; }
+:where(body.page-home) #home > section:nth-child(4) > div > div:last-child img { object-fit:contain; background:#f5f8ff; }
+:where(body.page-home) #home > section:last-of-type { padding-top:8px; padding-bottom:18px; }
+:where(body.page-home) #home > section:last-of-type > div:first-child { display:none; }
+:where(body.page-home) #home > section:last-of-type > div:last-child { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:0; background:#edf2ff; border-radius:18px; padding:12px; }
+:where(body.page-home) #home > section:last-of-type article { background:transparent !important; border:0 !important; box-shadow:none !important; border-right:1px solid #cbd8ef !important; border-radius:0 !important; padding:8px 16px !important; display:grid; grid-template-columns:42px 1fr; align-items:center; column-gap:10px; }
+:where(body.page-home) #home > section:last-of-type article:last-child { border-right:0 !important; }
+:where(body.page-home) #home > section:last-of-type article > div { grid-row:1/3; }
+:where(body.page-home) #home > section:last-of-type article h3 { font-size:13px !important; }
+:where(body.page-home) #home > section:last-of-type article p { font-size:11px !important; line-height:1.4; }
+:where(body.page-home) footer { margin-top:0; }
+:where(body.page-home) img { max-width:100%; }
+@media (max-width:1023px) {
+  :where(body.page-home) #rekomendasi { grid-column:1/-1; }
+  :where(body.page-home) #home > section:nth-child(4) { grid-column:1/-1; }
+  :where(body.page-home) #home > section:nth-child(4) > div { display:grid !important; grid-template-columns:1fr 1fr; }
+  :where(body.page-home) #home > section:nth-child(4) > div > div { grid-column:auto !important; }
+  :where(body.page-home) #home > section:first-child > div { padding-top:30px; padding-bottom:26px; }
+  :where(body.page-home) #home h1 { font-size:clamp(2rem,6vw,3rem) !important; }
+  :where(body.page-home) #home > section:first-child { background-image:linear-gradient(180deg,rgba(255,255,255,.88) 0%,rgba(255,255,255,.55) 60%,rgba(255,255,255,.1) 100%),url('../foto/banner.png'); background-position:center,70% bottom; background-size:cover,cover; min-height:0; }
+}
+@media (max-width:640px) {
+  :where(body.page-home) header > div { min-height:62px; }
+  :where(body.page-home) #home > section:first-child { padding-top:62px; }
+  :where(body.page-home) #home > section:nth-child(2) > div:last-child a { flex-basis:112px; }
+  :where(body.page-home) #rekomendasi > div { padding:16px !important; }
+  :where(body.page-home) #rekomendasi article { padding:10px !important; }
+  :where(body.page-home) #home > section:nth-child(4) > div { grid-template-columns:1fr; }
+  :where(body.page-home) #home > section:last-of-type > div:last-child { grid-template-columns:1fr 1fr; }
+  :where(body.page-home) #home > section:last-of-type article:nth-child(2) { border-right:0 !important; }
+  :where(body.page-home) #home > section:last-of-type article:nth-child(-n+2) { border-bottom:1px solid #cbd8ef !important; }
+}
+
+/* ---------- Navbar halaman lain (style#shopfinder-navbar, sama di 5 halaman) ---------- */
+:where(body:not(.page-home)) #site-navbar { box-shadow:0 2px 12px rgba(11,45,92,.06) !important; }
+:where(body:not(.page-home)) #site-navbar > div { min-height:72px; }
+:where(body:not(.page-home)) #site-navbar nav, :where(body:not(.page-home)) #site-navbar button { font-family:'Inter',sans-serif; }
+:where(body:not(.page-home)) #site-navbar .font-headline { font-family:'Poppins',sans-serif !important; }
+:where(body:not(.page-home)) #site-navbar nav a { position:relative; padding:12px 13px !important; border-radius:12px !important; white-space:nowrap; }
+:where(body:not(.page-home)) #site-navbar nav a[aria-current="page"] { background:transparent !important; color:#1765d1 !important; }
+:where(body:not(.page-home)) #site-navbar nav a[aria-current="page"]:after { content:''; position:absolute; left:10px; right:10px; bottom:-12px; height:3px; border-radius:4px; background:#1765d1; }
+:where(body:not(.page-home)) #site-navbar nav a:not([aria-current="page"]):hover { background:#edf3ff !important; }
+@media (max-width:640px) {
+  :where(body:not(.page-home)) #site-navbar > div { min-height:62px; }
+}
+
+/* ---------- Profil (tambahan khusus) ---------- */
+:where(body.page-profil) #site-navbar a[aria-label="Profil pengguna"] img { box-shadow:0 0 0 2px #fff, 0 0 0 4px #1765d1; }
+
+/* ---------- Tambahan aplikasi (bukan dari UI asli) ---------- */
+/* Keterangan data simulasi */
+.sf-sim-note { font-size:11px; line-height:1.4; letter-spacing:.01em; }
+/* Toast notifikasi kecil (dipakai app.js) */
+#sf-toast { position:fixed; left:50%; bottom:24px; transform:translate(-50%, 20px); opacity:0; pointer-events:none;
+  z-index:60; max-width:min(92vw, 420px); padding:10px 16px; border-radius:999px; background:#0b2d5c; color:#fff;
+  font:500 14px/20px 'Inter',sans-serif; box-shadow:0 8px 24px rgba(11,45,92,.25); transition:opacity .2s ease, transform .2s ease; }
+#sf-toast.show { opacity:1; transform:translate(-50%, 0); }
+#sf-toast.error { background:#ba1a1a; }
+/* Tombol yang sedang memproses request */
+[aria-busy="true"] { opacity:.6; pointer-events:none; }

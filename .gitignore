@@ -1,0 +1,26 @@
+# Rahasia
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# Build PyInstaller
+build/
+dist/
+*.spec
+
+# Data hasil pipeline yang bisa dibuat ulang (python -m pipeline.run).
+# data/gold/gold.db dan data/images/ TETAP disimpan: gold.db = sumber load awal ke Neon,
+# images/ = foto & logo ilustrasi yang disajikan webapp.
+data/bronze/
+data/silver/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}ShopFinder — Masuk / Daftar{% endblock %}
+
+{% block content %}
+{%- set field = "w-full rounded border-outline-variant bg-surface-subtle text-body-md text-on-surface focus:border-secondary focus:ring-secondary" -%}
+{%- set tab_on = "flex-1 px-4 py-2.5 rounded bg-secondary text-on-secondary font-label text-label-lg cursor-pointer" -%}
+{%- set tab_off = "flex-1 px-4 py-2.5 rounded text-on-surface-variant hover:bg-surface-subtle font-label text-label-lg cursor-pointer" -%}
+        <main id="profil-tamu" class="flex-1" data-next="{{ next_url }}" data-tab="{{ tab }}">
+            <section class="max-w-md mx-auto px-4 sm:px-6 py-section">
+                <div class="bg-surface border border-outline-variant rounded-lg p-6 shadow-sm flex flex-col gap-gutter-lg">
+                    <div class="flex flex-col items-center text-center gap-gutter-xs">
+                        <span class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-secondary-container text-secondary">
+                            <i data-lucide="user-round" class="w-6 h-6" aria-hidden="true"></i>
+                        </span>
+                        <h1 class="font-headline text-headline-md text-primary">Akun ShopFinder</h1>
+                        {%- if feature %}
+                        <p class="font-body text-body-md text-on-surface-variant">
+                            Untuk memakai <strong>{{ feature }}</strong>, silakan masuk atau buat akun terlebih dahulu. Gratis dan hanya butuh email.</p>
+                        {%- else %}
+                        <p class="font-body text-body-md text-on-surface-variant">
+                            Buat akun untuk memakai Perbandingan harga, Rekomendasi, dan Wishlist.</p>
+                        {%- endif %}
+                    </div>
+
+                    <div role="tablist" class="flex gap-gutter-xs p-1 rounded bg-surface-container">
+                        <button type="button" role="tab" id="tab-masuk" data-tab="masuk" class="{{ tab_on if tab == 'masuk' else tab_off }}">Masuk</button>
+                        <button type="button" role="tab" id="tab-daftar" data-tab="daftar" class="{{ tab_on if tab == 'daftar' else tab_off }}">Daftar</button>
+                    </div>
+
+                    <p id="auth-error" role="alert" class="hidden font-label text-label-md text-error bg-surface-subtle border border-outline-variant rounded px-3 py-2"></p>
+
+                    <!-- Masuk -->
+                    <form id="form-masuk" class="flex flex-col gap-gutter-md{% if tab != 'masuk' %} hidden{% endif %}" novalidate>
+                        <div class="flex flex-col gap-gutter-xs">
+                            <label for="masuk-email" class="font-label text-label-md text-on-surface">Email</label>
+                            <input id="masuk-email" type="email" autocomplete="email" maxlength="120" required class="{{ field }}">
+                        </div>
+                        <div class="flex flex-col gap-gutter-xs">
+                            <label for="masuk-password" class="font-label text-label-md text-on-surface">Kata sandi</label>
+                            <input id="masuk-password" type="password" autocomplete="current-password" maxlength="128" required class="{{ field }}">
+                        </div>
+                        <button type="submit" class="px-6 py-2.5 rounded bg-secondary text-on-secondary hover:bg-primary font-label text-label-lg transition-colors duration-state-change cursor-pointer">Masuk</button>
+                        <p class="font-body text-body-sm text-on-surface-variant text-center">Belum punya akun?
+                            <button type="button" data-switch="daftar" class="text-secondary font-label text-label-md hover:underline cursor-pointer">Daftar di sini</button></p>
+                    </form>
+
+                    <!-- Daftar -->
+                    <form id="form-daftar" class="flex flex-col gap-gutter-md{% if tab != 'daftar' %} hidden{% endif %}" novalidate>
+                        <div class="flex flex-col gap-gutter-xs">
+                            <label for="daftar-nama" class="font-label text-label-md text-on-surface">Nama lengkap</label>
+                            <input id="daftar-nama" type="text" autocomplete="name" maxlength="80" required class="{{ field }}">
+                        </div>
+                        <div class="flex flex-col gap-gutter-xs">
+                            <label for="daftar-email" class="font-label text-label-md text-on-surface">Email</label>
+                            <input id="daftar-email" type="email" autocomplete="email" maxlength="120" required class="{{ field }}">
+                        </div>
+                        <div class="flex flex-col gap-gutter-xs">
+                            <label for="daftar-password" class="font-label text-label-md text-on-surface">Kata sandi</label>
+                            <input id="daftar-password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required
+                                aria-describedby="pw-hint" class="{{ field }}">
+                            <span id="pw-hint" class="font-body text-body-sm text-on-surface-variant">Minimal 8 karakter.</span>
+                        </div>
+                        <!-- Verifikasi bukan robot -->
+                        <div class="flex flex-col gap-gutter-xs">
+                            <label for="daftar-captcha" class="font-label text-label-md text-on-surface">Verifikasi: kamu bukan robot</label>
+                            <div class="flex items-center gap-gutter-sm">
+                                <span id="captcha-question" aria-live="polite"
+                                    class="inline-flex items-center justify-center min-w-[92px] px-3 py-2 rounded bg-secondary-container text-primary font-headline text-title-md tabular-nums select-none">… + …</span>
+                                <span class="font-label text-label-lg text-on-surface-variant">=</span>
+                                <input id="daftar-captcha" type="text" inputmode="numeric" autocomplete="off" maxlength="3" required
+                                    aria-label="Jawaban soal penjumlahan" class="{{ field }} tabular-nums">
+                                <button type="button" id="captcha-refresh" aria-label="Ganti soal"
+                                    class="shrink-0 w-10 h-10 inline-flex items-center justify-center rounded border border-outline-variant text-on-surface-variant hover:bg-surface-container cursor-pointer">
+                                    <i data-lucide="refresh-cw" class="w-4 h-4" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                        </div>
+                        {#- Honeypot: tersembunyi dari manusia, bot biasanya mengisinya. -#}
+                        <div aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden">
+                            <label for="daftar-website">Website</label>
+                            <input id="daftar-website" type="text" name="website" tabindex="-1" autocomplete="off">
+                        </div>
+                        <button type="submit" class="px-6 py-2.5 rounded bg-secondary text-on-secondary hover:bg-primary font-label text-label-lg transition-colors duration-state-change cursor-pointer">Buat Akun</button>
+                        <p class="font-body text-body-sm text-on-surface-variant text-center">Sudah punya akun?
+                            <button type="button" data-switch="masuk" class="text-secondary font-label text-label-md hover:underline cursor-pointer">Masuk</button></p>
+                    </form>
+
+                    <p class="font-body text-body-sm text-on-surface-variant text-center border-t border-outline-variant pt-gutter-md">
+                        Tanpa akun kamu tetap bisa melihat <a href="{{ url_for_path('home') }}" class="text-secondary hover:underline">Home</a>
+                        dan <a href="{{ url_for_path('cari') }}" class="text-secondary hover:underline">Cari Produk</a>.</p>
+                </div>
+            </section>
+        </main>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{{ url_for('static', filename='js/auth.js') }}?v={{ asset_version }}"></script>
+{% endblock %}

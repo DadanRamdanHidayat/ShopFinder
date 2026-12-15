@@ -1,0 +1,235 @@
+{% extends "base.html" %}
+
+{% block title %}ShopFinder — Profil Saya{% endblock %}
+
+{% block content %}
+{%- set u = pf.user -%}
+{%- set pr = pf.prefs -%}
+{%- set chip_on = "pref-chip inline-flex items-center gap-gutter-xs px-3.5 py-1.5 rounded-full bg-secondary-container text-on-secondary-container border border-secondary cursor-pointer" -%}
+{%- set chip_off = "pref-chip inline-flex items-center gap-gutter-xs px-3.5 py-1.5 rounded-full bg-surface-subtle text-on-surface border border-outline-variant cursor-pointer" -%}
+{%- set cb_on = "rounded border-secondary text-secondary focus:ring-secondary" -%}
+{%- set cb_off = "rounded border-outline text-secondary focus:ring-secondary" -%}
+        <main id="profil" class="flex-1">
+            <!-- Profile Header -->
+            <section class="bg-surface border-b border-outline-variant">
+                <div
+                    class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-lg">
+                    <div class="flex items-center gap-gutter-lg">
+                        <img src="https://ui-avatars.com/api/?name={{ u.full_name|urlencode }}&background=0B2D5C&color=fff&bold=true&size=160"
+                            alt="{{ u.full_name }}" id="profile-avatar"
+                            class="w-20 h-20 rounded-full object-cover border-2 border-secondary shrink-0">
+                        <div class="flex flex-col gap-gutter-xs">
+                            <div class="flex flex-wrap items-center gap-gutter-sm">
+                                <h1 id="profile-name" data-design-text-token="headline-lg"
+                                    class="font-headline text-headline-lg text-primary">{{ u.full_name }}</h1>
+                                <span
+                                    class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-accent-container text-on-accent-container font-label text-label-sm">
+                                    <i data-lucide="badge-check" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                                    <span>Smart Shopper</span>
+                                </span>
+                            </div>
+                            <p id="profile-email" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+                                {{ u.email }}</p>
+                            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+                                Member ShopFinder sejak {{ pf.member_since }} • {{ pf.wishlist_count }} Produk di Wishlist</p>
+                        </div>
+                    </div>
+                    <button id="edit-profile-btn" type="button"
+                        class="inline-flex items-center justify-center gap-gutter-sm px-5 py-2.5 rounded bg-secondary text-on-secondary hover:bg-primary font-label text-label-lg transition-colors duration-state-change cursor-pointer">
+                        <i data-lucide="pencil" class="w-4 h-4" aria-hidden="true"></i>
+                        <span>Edit Profil</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Two-Column Profile Dashboard -->
+            <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-12">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+
+                    <!-- Left Sidebar: Profile Navigation -->
+                    <aside aria-label="Menu profil"
+                        class="lg:col-span-3 bg-surface border border-outline-variant rounded-lg p-3 shadow-sm">
+                        <nav class="flex flex-col gap-gutter-xs">
+                            {%- set nav_on = "px-3.5 py-2.5 rounded bg-secondary-container text-secondary font-label text-label-lg flex items-center gap-gutter-sm" -%}
+                            {%- set nav_off = "px-3.5 py-2.5 rounded text-on-surface-variant hover:bg-surface-subtle hover:text-primary font-label text-label-lg flex items-center gap-gutter-sm transition-colors duration-state-change" -%}
+                            {%- for href, icon, label in [("#informasi-akun", "user", "Informasi Akun"), ("#preferensi-belanja", "sliders", "Preferensi Belanja"), ("#riwayat-pencarian", "history", "Riwayat Pencarian"), ("#riwayat-perbandingan", "git-compare", "Riwayat Perbandingan"), ("#pengaturan-notifikasi", "bell", "Pengaturan Notifikasi"), ("#keamanan-akun", "shield", "Keamanan Akun")] %}
+                            <a href="{{ href }}" class="{{ nav_on if loop.first else nav_off }}">
+                                <i data-lucide="{{ icon }}" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+                                <span>{{ label }}</span>
+                            </a>
+                            {%- endfor %}
+                            <div class="pt-2 mt-2 border-t border-outline-variant">
+                                <form action="/profil/keluar" method="post">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" title="Keluar dari akun"
+                                        class="w-full px-3.5 py-2.5 rounded text-error hover:bg-surface-subtle font-label text-label-lg flex items-center gap-gutter-sm transition-colors duration-state-change cursor-pointer">
+                                        <i data-lucide="log-out" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+                                        <span>Logout</span>
+                                    </button>
+                                </form>
+                            </div>
+                        </nav>
+                    </aside>
+
+                    <!-- Right Content Area -->
+                    <div class="lg:col-span-9 flex flex-col gap-gutter-lg">
+
+                        <!-- Account Information Form -->
+                        <section id="informasi-akun"
+                            class="bg-surface border border-outline-variant rounded-lg p-6 shadow-sm">
+                            <div
+                                class="pb-4 mb-5 border-b border-outline-variant flex items-center justify-between gap-gutter-sm">
+                                <div>
+                                    <h2 data-design-text-token="headline-md"
+                                        class="font-headline text-headline-md text-primary">Informasi Akun</h2>
+                                    <p data-design-text-token="body-sm"
+                                        class="font-body text-body-sm text-on-surface-variant">Kelola data diri dan
+                                        kredensial masuk akun ShopFinder Anda.</p>
+                                </div>
+                            </div>
+                            <form id="account-form" class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md" novalidate>
+                                <div class="flex flex-col gap-gutter-xs">
+                                    <label for="full-name" data-design-text-token="label-md"
+                                        class="font-label text-label-md text-on-surface">Nama Lengkap</label>
+                                    <input id="full-name" type="text" value="{{ u.full_name }}" maxlength="80" autocomplete="name"
+                                        class="rounded border-outline-variant bg-surface-subtle text-body-md text-on-surface focus:border-secondary focus:ring-secondary">
+                                </div>
+                                <div class="flex flex-col gap-gutter-xs">
+                                    <label for="email-addr" data-design-text-token="label-md"
+                                        class="font-label text-label-md text-on-surface">Email</label>
+                                    <input id="email-addr" type="email" value="{{ u.email }}" maxlength="120" autocomplete="email"
+                                        class="rounded border-outline-variant bg-surface-subtle text-body-md text-on-surface focus:border-secondary focus:ring-secondary">
+                                </div>
+                                <div class="flex flex-col gap-gutter-xs">
+                                    <label for="phone-num" data-design-text-token="label-md"
+                                        class="font-label text-label-md text-on-surface">Nomor Telepon</label>
+                                    <input id="phone-num" type="tel" value="{{ u.phone or '' }}" maxlength="20" autocomplete="tel"
+                                        class="rounded border-outline-variant bg-surface-subtle text-body-md text-on-surface focus:border-secondary focus:ring-secondary tabular-nums">
+                                </div>
+                                <div class="flex flex-col gap-gutter-xs">
+                                    <label for="password-field" data-design-text-token="label-md"
+                                        class="font-label text-label-md text-on-surface">Kata Sandi</label>
+                                    <div class="relative">
+                                        {#- Nilai dummy; password asli hanya berupa hash di database dan tidak pernah dikirim ke HTML. -#}
+                                        <input id="password-field" type="password" value="{{ password_dummy }}" data-dummy="{{ password_dummy }}"
+                                            maxlength="128" autocomplete="new-password" title="Kosongkan/biarkan untuk tidak mengubah kata sandi"
+                                            class="w-full rounded border-outline-variant bg-surface-subtle text-body-md text-on-surface pr-10 focus:border-secondary focus:ring-secondary">
+                                        <button id="toggle-pw-btn" type="button" aria-label="Tampilkan kata sandi"
+                                            class="absolute inset-y-0 right-0 px-3 text-on-surface-variant hover:text-primary flex items-center cursor-pointer">
+                                            <i data-lucide="eye" class="w-4 h-4" aria-hidden="true"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="sm:col-span-2 pt-2 flex items-center justify-between gap-gutter-md">
+                                    <span id="save-feedback" role="status"
+                                        class="font-label text-label-md text-accent-dark hidden">Perubahan akun berhasil
+                                        disimpan.</span>
+                                    <button type="submit"
+                                        class="ml-auto px-6 py-2.5 rounded bg-secondary text-on-secondary hover:bg-primary font-label text-label-lg transition-colors duration-state-change cursor-pointer">
+                                        Simpan Perubahan
+                                    </button>
+                                </div>
+                            </form>
+                        </section>
+
+                        <!-- Shopping Preferences (tersimpan otomatis saat diubah) -->
+                        <section id="preferensi-belanja"
+                            class="bg-surface border border-outline-variant rounded-lg p-6 shadow-sm">
+                            <div class="pb-4 mb-5 border-b border-outline-variant">
+                                <h2 data-design-text-token="headline-md"
+                                    class="font-headline text-headline-md text-primary">Preferensi Belanja</h2>
+                                <p data-design-text-token="body-sm"
+                                    class="font-body text-body-sm text-on-surface-variant">Digunakan untuk menyesuaikan
+                                    hasil rekomendasi produk cerdas Anda. Perubahan tersimpan otomatis.</p>
+                            </div>
+                            <div class="flex flex-col gap-gutter-lg">
+                                <!-- Favorite Categories -->
+                                <div class="flex flex-col gap-gutter-sm">
+                                    <span data-design-text-token="label-md"
+                                        class="font-label text-label-md text-on-surface">Kategori Produk Favorit</span>
+                                    <div class="flex flex-wrap gap-gutter-sm">
+                                        {%- for key, info in ui_categories.items() %}
+                                        {%- set on = key in pr.fav_categories %}
+                                        <label class="{{ chip_on if on else chip_off }}">
+                                            <input type="checkbox" name="fav_categories" value="{{ key }}"{% if on %} checked{% endif %}
+                                                class="pref-input {{ cb_on if on else cb_off }}">
+                                            <span class="font-label text-label-md">{{ info.label }}</span>
+                                        </label>
+                                        {%- endfor %}
+                                    </div>
+                                </div>
+                                <!-- Preferred Marketplaces -->
+                                <div class="flex flex-col gap-gutter-sm">
+                                    <span data-design-text-token="label-md"
+                                        class="font-label text-label-md text-on-surface">Marketplace Pilihan</span>
+                                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-sm">
+                                        {%- for code in ["tokopedia", "shopee", "lazada", "tiktok"] %}
+                                        <label
+                                            class="flex items-center gap-gutter-sm p-3 rounded border border-outline-variant bg-surface-subtle cursor-pointer">
+                                            <input type="checkbox" name="fav_marketplaces" value="{{ code }}"{% if code in pr.fav_marketplaces %} checked{% endif %}
+                                                class="pref-input rounded border-outline text-secondary focus:ring-secondary">
+                                            <span class="font-label text-label-md text-on-surface">{{ store_labels[code] }}</span>
+                                        </label>
+                                        {%- endfor %}
+                                    </div>
+                                </div>
+                                <!-- Budget & Rating -->
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                                    <div class="flex flex-col gap-gutter-xs">
+                                        <label for="default-budget" data-design-text-token="label-md"
+                                            class="font-label text-label-md text-on-surface">Budget Belanja Default
+                                            (Rp)</label>
+                                        <input id="default-budget" type="number" min="1" step="1000" value="{{ pr.default_budget }}"
+                                            class="pref-input rounded border-outline-variant bg-surface-subtle text-body-md text-on-surface focus:border-secondary focus:ring-secondary tabular-nums">
+                                    </div>
+                                    <div class="flex flex-col gap-gutter-xs">
+                                        <label for="pref-min-rating" data-design-text-token="label-md"
+                                            class="font-label text-label-md text-on-surface">Rating Minimal
+                                            Pilihan</label>
+                                        <select id="pref-min-rating"
+                                            class="pref-input rounded border-outline-variant bg-surface-subtle text-body-md text-on-surface focus:border-secondary focus:ring-secondary">
+                                            {%- for r in [4.8, 4.5, 4.0] %}
+                                            <option value="{{ r }}"{% if pr.min_rating == r %} selected{% endif %}>{{ r }}+ Bintang</option>
+                                            {%- endfor %}
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Notification Settings -->
+                        <section id="pengaturan-notifikasi"
+                            class="bg-surface border border-outline-variant rounded-lg p-6 shadow-sm">
+                            <div class="pb-4 mb-5 border-b border-outline-variant">
+                                <h2 data-design-text-token="headline-md"
+                                    class="font-headline text-headline-md text-primary">Pengaturan Notifikasi</h2>
+                                <p data-design-text-token="body-sm"
+                                    class="font-body text-body-sm text-on-surface-variant">Pilih pembaruan yang ingin
+                                    Anda terima secara langsung.</p>
+                            </div>
+                            <div class="divide-y divide-outline-variant">
+                                {%- for field, title, desc in [
+                                    ("notif_price_drop", "Notifikasi Penurunan Harga", "Beri tahu saat produk yang dipantau mengalami penurunan harga."),
+                                    ("notif_low_stock", "Pembaruan Wishlist", "Kirim pengingat saat stok produk di wishlist menipis."),
+                                    ("notif_recommend", "Pembaruan Rekomendasi", "Rekomendasi mingguan sesuai kategori dan budget favorit Anda."),
+                                    ("notif_voucher", "Notifikasi Promo & Voucher", "Info flash sale dan kode voucher marketplace terpilih.")] %}
+                                <label class="py-3.5 flex items-center justify-between gap-gutter-md cursor-pointer">
+                                    <div>
+                                        <p class="font-label text-label-lg text-on-surface">{{ title }}</p>
+                                        <p class="font-body text-body-sm text-on-surface-variant">{{ desc }}</p>
+                                    </div>
+                                    <input type="checkbox" name="{{ field }}"{% if pr[field] %} checked{% endif %}
+                                        class="pref-input w-5 h-5 rounded border-outline text-secondary focus:ring-secondary shrink-0">
+                                </label>
+                                {%- endfor %}
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </section>
+        </main>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{{ url_for('static', filename='js/profil.js') }}?v={{ asset_version }}"></script>
+{% endblock %}

@@ -1,0 +1,12 @@
+{#- Helper bersama halaman admin (file ini tidak extends apa pun, aman diimpor). -#}
+{% macro pager(pg, endpoint) -%}
+{%- if pg.pages > 1 %}
+<nav aria-label="Halaman" class="flex items-center justify-between gap-gutter-md pt-gutter-md">
+    <span class="font-body text-body-sm text-on-surface-variant">Halaman {{ pg.page }} dari {{ pg.pages }} · {{ pg.total|angka }} data</span>
+    <span class="flex gap-gutter-sm">
+        {%- if pg.page > 1 %}<a href="{{ url_for(endpoint, page=pg.page - 1, **kwargs) }}" class="px-3 py-1.5 rounded border border-outline-variant bg-surface hover:bg-surface-container font-label text-label-md">‹ Sebelumnya</a>{% endif %}
+        {%- if pg.page < pg.pages %}<a href="{{ url_for(endpoint, page=pg.page + 1, **kwargs) }}" class="px-3 py-1.5 rounded border border-outline-variant bg-surface hover:bg-surface-container font-label text-label-md">Berikutnya ›</a>{% endif %}
+    </span>
+</nav>
+{%- endif %}
+{%- endmacro %}

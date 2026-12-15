@@ -1,0 +1,76 @@
+{% extends "admin/layout.html" %}
+{% block admin_body %}
+{%- set card = "bg-surface border border-outline-variant rounded-lg p-5 shadow-sm flex flex-col gap-gutter-xs" -%}
+{%- set cust = ov.users.customers -%}
+<!-- Kartu angka -->
+<div class="grid grid-cols-2 xl:grid-cols-3 gap-gutter-md">
+    <div class="{{ card }} col-span-2 xl:col-span-1 border-secondary bg-secondary-container">
+        <span class="font-label text-label-md text-on-secondary-container flex items-center gap-gutter-xs"><i data-lucide="eye" class="w-4 h-4" aria-hidden="true"></i> Tamu yang masuk</span>
+        <span id="stat-guests" class="font-headline text-display-lg-mobile text-primary tabular-nums">{{ ov.guests.total|angka }}</span>
+        <span class="font-body text-body-sm text-on-secondary-container">{{ ov.guests.today|angka }} baru hari ini · per browser, tanpa login</span>
+    </div>
+    <div class="{{ card }}">
+        <span class="font-label text-label-md text-on-surface-variant">User terdaftar</span>
+        <span class="font-headline text-headline-lg text-primary tabular-nums">{{ cust|angka }}</span>
+        <span class="font-body text-body-sm text-on-surface-variant">+{{ ov.users.new_7d|angka }} dalam 7 hari{% if ov.users.inactive %} · {{ ov.users.inactive|angka }} nonaktif{% endif %}</span>
+    </div>
+    <div class="{{ card }}">
+        <span class="font-label text-label-md text-on-surface-variant">Produk</span>
+        <span class="font-headline text-headline-lg text-primary tabular-nums">{{ ov.products|angka }}</span>
+        <span class="font-body text-body-sm text-on-surface-variant">{{ ov.hidden|angka }} disembunyikan</span>
+    </div>
+    <div class="{{ card }}">
+        <span class="font-label text-label-md text-on-surface-variant">Penawaran toko</span>
+        <span class="font-headline text-headline-lg text-primary tabular-nums">{{ ov.offers|angka }}</span>
+        <span class="font-body text-body-sm text-on-surface-variant">di 4 marketplace</span>
+    </div>
+    <div class="{{ card }}">
+        <span class="font-label text-label-md text-on-surface-variant">Item wishlist</span>
+        <span class="font-headline text-headline-lg text-primary tabular-nums">{{ ov.wishlist|angka }}</span>
+        <span class="font-body text-body-sm text-on-surface-variant">dari semua user</span>
+    </div>
+    <div class="{{ card }}">
+        <span class="font-label text-label-md text-on-surface-variant">Database & data</span>
+        <span class="font-headline text-title-lg {{ 'text-accent-dark' if ov.db_ok else 'text-error' }}">{{ 'Terhubung' if ov.db_ok else 'Terputus' }}</span>
+        <span class="font-body text-body-sm text-on-surface-variant">Gold diperbarui {{ ov.meta.get('generated_at', '-') }}</span>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 xl:grid-cols-5 gap-gutter-md">
+    <!-- Pendaftaran 14 hari -->
+    <section class="{{ card }} xl:col-span-3">
+        <h2 class="font-headline text-title-lg text-primary">Pendaftaran user, 14 hari terakhir</h2>
+        <div class="flex items-end gap-1.5 h-40 pt-gutter-md" role="img" aria-label="Grafik batang pendaftaran user per hari">
+            {%- for d in ov.signups %}
+            <div class="flex-1 flex flex-col items-center justify-end gap-1 h-full min-w-0">
+                <span class="font-label text-label-sm text-on-surface-variant tabular-nums">{{ d.n if d.n else '' }}</span>
+                <div class="w-full rounded-t bg-secondary" style="height: {{ (d.n / ov.signup_max * 100)|round(1) if d.n else 2 }}%; {% if not d.n %}opacity:.25{% endif %}"></div>
+            </div>
+            {%- endfor %}
+        </div>
+        <div class="flex gap-1.5">
+            {%- for d in ov.signups %}<span class="flex-1 text-center font-label text-label-sm text-on-surface-variant min-w-0 truncate">{{ d.label }}</span>{% endfor %}
+        </div>
+    </section>
+    <!-- Wishlist teratas -->
+    <section class="{{ card }} xl:col-span-2">
+        <h2 class="font-headline text-title-lg text-primary">Paling banyak di-wishlist</h2>
+        {%- if ov.top_wishlist %}
+        <ol class="flex flex-col divide-y divide-outline-variant">
+            {%- for p in ov.top_wishlist %}
+            <li class="py-2.5 flex items-center gap-gutter-sm">
+                <span class="w-6 h-6 shrink-0 rounded-full bg-secondary-container text-secondary font-label text-label-md flex items-center justify-center tabular-nums">{{ loop.index }}</span>
+                <span class="min-w-0 flex-1">
+                    <span class="block font-label text-label-lg text-on-surface truncate">{{ p.title }}</span>
+                    <span class="block font-body text-body-sm text-on-surface-variant">{{ p.brand }}</span>
+                </span>
+                <span class="font-label text-label-md text-primary tabular-nums">{{ p.n }}×</span>
+            </li>
+            {%- endfor %}
+        </ol>
+        {%- else %}
+        <p class="font-body text-body-md text-on-surface-variant">Belum ada wishlist.</p>
+        {%- endif %}
+    </section>
+</div>
+{% endblock %}

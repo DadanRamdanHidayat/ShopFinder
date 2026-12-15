@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="sf-auth" content="{{ 1 if current_user else 0 }}">
+    <title>{% block title %}ShopFinder — Belanja Pintar, Harga Lebih Hemat{% endblock %}</title>
+    <link rel="icon" href="{{ url_for('static', filename='foto/favicon.ico') }}">
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+        globalThis.tailwind = globalThis.tailwind || {};
+        globalThis.tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#0B2D5C',
+                        'on-primary': '#FFFFFF',
+                        'primary-container': '#D7E2FF',
+                        'on-primary-container': '#001B40',
+                        'secondary': '#1765D1',
+                        'on-secondary': '#FFFFFF',
+                        'secondary-container': '#EDF0FF',
+                        'on-secondary-container': '#002E6A',
+                        'accent': '#16A34A',
+                        'on-accent': '#002109',
+                        'accent-dark': '#006E2D',
+                        'on-accent-dark': '#FFFFFF',
+                        'accent-container': '#DCFCE7',
+                        'on-accent-container': '#003914',
+                        'surface': '#FFFFFF',
+                        'on-surface': '#0B1C30',
+                        'surface-subtle': '#F5F8FF',
+                        'on-surface-subtle': '#0B1C30',
+                        'surface-container-low': '#F5F8FF',
+                        'on-surface-container-low': '#0B1C30',
+                        'surface-container': '#EAF1FF',
+                        'on-surface-container': '#0B1C30',
+                        'on-surface-variant': '#505F76',
+                        'outline': '#8292AA',
+                        'outline-variant': '#D8E2FF',
+                        'error': '#BA1A1A',
+                        'on-error': '#FFFFFF',
+                        'warning': '#D97706',
+                        'on-warning': '#000000',
+                    },
+                    borderRadius: {
+                        'sm': '4px',
+                        'DEFAULT': '8px',
+                        'md': '12px',
+                        'lg': '16px',
+                        'xl': '24px',
+                        'full': '9999px',
+                    },
+                    spacing: {
+                        'gutter-xs': '4px',
+                        'gutter-sm': '8px',
+                        'gutter-md': '16px',
+                        'gutter-lg': '24px',
+                        'gutter-xl': '32px',
+                        'section': '48px',
+                        'page-margin': '24px',
+                    },
+                    fontFamily: {
+                        'display': ['"Poppins"', 'sans-serif'],
+                        'headline': ['"Poppins"', 'sans-serif'],
+                        {#- Home memakai Poppins untuk font-title, halaman lain Inter (sesuai UI asli) #}
+                        'title': ['"{% block title_font %}Inter{% endblock %}"', 'sans-serif'],
+                        'body': ['"Inter"', 'sans-serif'],
+                        'label': ['"Inter"', 'sans-serif'],
+                    },
+                    fontSize: {
+                        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+                        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+                        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+                        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '-0.15px', fontWeight: '600' }],
+                        'title-lg': ['18px', { lineHeight: '26px', fontWeight: '600' }],
+                        'title-md': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+                        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+                        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+                        'body-sm': ['12px', { lineHeight: '18px', fontWeight: '400' }],
+                        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+                        'label-md': ['12px', { lineHeight: '16px', fontWeight: '600' }],
+                        'label-sm': ['11px', { lineHeight: '14px', fontWeight: '600' }],
+                    },
+                    transitionDuration: {
+                        'state-change': '150ms',
+                        'surface-enter': '220ms',
+                    },
+                    transitionDelay: {
+                        'state-change': '0ms',
+                        'surface-enter': '0ms',
+                    },
+                    transitionTimingFunction: {
+                        'state-change': 'ease-out',
+                        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+                    },
+                },
+            },
+        };
+        if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+    </script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600;700&amp;display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+    <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v={{ asset_version }}">
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body class="bg-surface-subtle text-on-surface font-body antialiased page-{{ page or 'error' }}">
+    <div class="min-h-screen flex flex-col bg-surface-subtle" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+        <!-- Global Sticky Navbar -->
+        {% include "components/navbar.html" %}
+
+        {% block content %}{% endblock %}
+
+        <footer class="bg-surface border-t border-outline-variant">
+            <div
+                class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
+                <div class="flex items-center gap-gutter-sm">
+                    <img src="{{ url_for('static', filename='foto/logo.png') }}" alt="ShopFinder" class="h-10 w-auto -ml-2 object-contain shrink-0">
+                    <span class="flex flex-col">
+                        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">© 2026
+                            Perbandingan Harga Pintar Indonesia</span>
+                        <span class="sf-sim-note font-body text-on-surface-variant">{{ data_note }}{% if data_generated %} · diperbarui {{ data_generated }}{% endif %}</span>
+                    </span>
+                </div>
+                <div class="flex items-center gap-gutter-lg">
+                    <a href="#tentang" class="text-body-sm text-on-surface-variant hover:text-primary">Tentang Kami</a>
+                    <a href="#bantuan" class="text-body-sm text-on-surface-variant hover:text-primary">Pusat Bantuan</a>
+                    <a href="#privasi" class="text-body-sm text-on-surface-variant hover:text-primary">Kebijakan
+                        Privasi</a>
+                </div>
+            </div>
+        </footer>
+
+    </div>
+
+    <div id="sf-toast" role="status" aria-live="polite"></div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}?v={{ asset_version }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+
+</html>

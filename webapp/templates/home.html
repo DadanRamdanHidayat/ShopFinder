@@ -1,0 +1,335 @@
+{% extends "base.html" %}
+{% from "components/product_card.html" import card_home, card_trending %}
+{% from "components/searchbar.html" import searchbar %}
+{% from "components/empty_state.html" import empty_state %}
+
+{% block title %}ShopFinder — Belanja Pintar, Harga Lebih Hemat{% endblock %}
+{% block title_font %}Poppins{% endblock %}
+
+{% block content %}
+        <main id="home" class="flex-1">
+
+            <!-- Hero Section -->
+            <section class="bg-surface border-b border-outline-variant">
+                <div
+                    class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14 grid grid-cols-1 lg:grid-cols-12 items-center gap-gutter-xl">
+                    <!-- Hero Left: Headline, Searchbar, Popular Tags -->
+                    <div class="lg:col-span-7 flex flex-col gap-gutter-lg">
+                        <div class="flex flex-col gap-gutter-sm">
+                            <h1 data-design-text-token="display-lg"
+                                class="font-headline text-display-lg-mobile lg:text-display-lg text-primary text-balance">
+                                Belanja Pintar, Harga Lebih Hemat.
+                            </h1>
+                            <p data-design-text-token="body-lg"
+                                class="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty">
+                                Bandingkan harga dan dapatkan rekomendasi produk terbaik dari berbagai marketplace!
+                            </p>
+                        </div>
+
+                        <!-- COMPONENT: searchbar-standard -->
+                        {{ searchbar("hero-search-form", "hero-search-input", "Cari produk yang kamu inginkan...", width="max-w-2xl") }}
+
+                        <!-- Popular Search Tags -->
+                        <div class="flex flex-wrap items-center gap-gutter-sm">
+                            <span data-design-text-token="label-md"
+                                class="font-label text-label-md text-on-surface-variant">Pencarian populer:</span>
+                            {%- for tag in popular %}
+                            <button type="button" data-search-tag="{{ tag }}"
+                                class="search-tag px-3 py-1 rounded-full bg-surface-subtle border border-outline-variant text-label-md font-label text-primary hover:bg-secondary-container hover:border-secondary transition-colors duration-state-change cursor-pointer">{{ tag }}</button>
+                            {%- endfor %}
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Popular Categories Section -->
+            <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-8">
+                <div class="flex items-center justify-between gap-gutter-md mb-6">
+                    <div>
+                        <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-primary">
+                            Kategori Populer</h2>
+                        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+                            Telusuri perbandingan harga berdasarkan kategori pilihan.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-4 gap-gutter-md items-stretch">
+                    {%- for t in tiles %}
+                    <!-- Category {{ loop.index }} -->
+                    <a id="{{ t.anchor }}" href="/cari?{{ ('kategori=' ~ (t.kategori|urlencode)) if t.kategori else ('q=' ~ (t.q|urlencode)) }}"
+                        data-component-id="card-interactive" data-component-type="card"
+                        data-component-variant="interactive"{% if t.kategori %} title="{{ t.count }} produk"{% endif %}
+                        class="h-full bg-surface border border-outline-variant rounded-md p-4 flex items-center gap-gutter-md hover:border-secondary hover:shadow-md transition-colors duration-state-change">
+                        <span
+                            class="w-11 h-11 rounded-full bg-secondary-container text-secondary flex items-center justify-center shrink-0">
+                            <i data-lucide="{{ t.icon }}" class="w-5 h-5" aria-hidden="true"></i>
+                        </span>
+                        <span data-design-text-token="label-md"
+                            class="font-label text-label-md text-on-surface">{{ t.label }}</span>
+                    </a>
+                    {%- endfor %}
+                </div>
+            </section>
+
+            <!-- Recommended Products Section (Prominent Navy Blue) -->
+            <section id="rekomendasi" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+                <div class="bg-primary text-on-primary rounded-lg p-6 lg:p-8 shadow-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md mb-6">
+                        <div>
+                            <h2 data-design-text-token="headline-lg"
+                                class="font-headline text-headline-lg text-on-primary">Rekomendasi Terbaik Untuk Kamu
+                            </h2>
+                            <p data-design-text-token="body-md"
+                                class="font-body text-body-md text-primary-container text-balance">Produk dengan selisih
+                                harga paling menguntungkan dari seluruh marketplace hari ini.</p>
+                        </div>
+                        <a href="{{ url_for_path('rekomendasi') }}"
+                            class="inline-flex items-center gap-gutter-sm px-4 py-2 rounded bg-secondary text-on-secondary hover:bg-surface hover:text-primary transition-colors duration-state-change shrink-0 self-start sm:self-auto">
+                            <span data-design-text-token="label-lg" class="font-label text-label-lg">Lihat Semua</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4" aria-hidden="true"></i>
+                        </a>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
+                        {%- for c in recs %}
+                        <!-- Card {{ loop.index }} -->
+                        {{ card_home(c) }}
+                        {%- else %}
+                        {{ empty_state("Belum ada rekomendasi", "Data Gold belum dimuat ke database. Jalankan: python -m db.load_gold", icon="database", extra_class="sm:col-span-2 lg:col-span-4") }}
+                        {%- endfor %}
+                    </div>
+                </div>
+            </section>
+
+            <!-- Two-Column Desktop Layout: Today's Best Deals + Trending Products -->
+            <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+
+                    <!-- Left Column: Today's Best Deals (Green-highlighted promotional section) -->
+                    <div
+                        class="lg:col-span-7 bg-accent-container border-2 border-accent rounded-lg p-6 flex flex-col justify-between gap-gutter-lg">
+                        <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+                            <div class="flex items-center gap-gutter-sm">
+                                <span
+                                    class="w-9 h-9 rounded bg-accent-dark text-on-accent-dark flex items-center justify-center shrink-0">
+                                    <i data-lucide="zap" class="w-5 h-5" aria-hidden="true"></i>
+                                </span>
+                                <div>
+                                    <h2 data-design-text-token="headline-md"
+                                        class="font-headline text-headline-md text-on-accent-container">Penawaran
+                                        Terbaik Hari Ini</h2>
+                                    <p data-design-text-token="body-sm"
+                                        class="font-body text-body-sm text-on-accent-container">Harga termurah
+                                        terverifikasi dengan stok terbatas</p>
+                                </div>
+                            </div>
+
+                            <!-- Countdown Timer (menuju tanggal kembar berikutnya, gold_meta.next_twin_date) -->
+                            <div
+                                class="flex items-center gap-gutter-xs bg-surface px-3 py-1.5 rounded border border-accent"
+                                {% if twin_label %}title="Menuju promo tanggal kembar {{ twin_label }}"{% endif %}>
+                                <i data-lucide="clock" class="w-4 h-4 text-accent-dark" aria-hidden="true"></i>
+                                <span data-design-text-token="label-sm"
+                                    class="font-label text-label-sm text-on-surface-variant">Berakhir dalam</span>
+                                <span id="deal-countdown" data-design-text-token="label-lg" data-target="{{ countdown_iso or '' }}"
+                                    class="font-label text-label-lg text-accent-dark tabular-nums">--:--:--</span>
+                            </div>
+                        </div>
+
+                        {%- if deal %}
+                        <div
+                            class="bg-surface rounded-md p-5 border border-outline-variant grid grid-cols-1 sm:grid-cols-12 items-center gap-gutter-lg">
+                            <div class="sm:col-span-5 relative">
+                                <img src="{{ media_url(deal.image) }}"
+                                    alt="{{ deal.full_title }}"
+                                    class="w-full aspect-[4/3] object-cover rounded">
+                                {%- if deal.discount_pct >= 1 %}
+                                <span data-component-id="badge-discount" data-component-type="badge"
+                                    data-component-variant="success" title="Diskon asli dibanding median riwayat harga"
+                                    class="absolute top-2 left-2 inline-flex items-center px-2.5 py-1 rounded-full bg-accent-dark text-on-accent-dark tabular-nums">
+                                    <span data-design-text-token="label-md" class="font-label text-label-md">-{{ deal.discount_pct }}%</span>
+                                </span>
+                                {%- endif %}
+                            </div>
+
+                            <div class="sm:col-span-7 flex flex-col gap-gutter-sm">
+                                <span data-design-text-token="label-md"
+                                    class="font-label text-label-md text-accent-dark">Termurah di {{ deal.store_label }}{% if deal.seller_type == 'official' %}
+                                    Official{% endif %}</span>
+                                <h3 data-design-text-token="title-lg"
+                                    class="font-headline text-title-lg text-on-surface">{{ deal.title }}{% if deal.size_label %}
+                                    ({{ deal.size_label }}){% endif %}</h3>
+                                <div class="flex items-baseline gap-gutter-sm">
+                                    <span data-design-text-token="headline-md"
+                                        class="font-headline text-headline-md text-accent-dark tabular-nums">{{ deal.total|rupiah }}</span>
+                                    {%- if deal.normal_total %}
+                                    <span data-design-text-token="body-md"
+                                        class="font-body text-body-md text-on-surface-variant line-through tabular-nums">{{ deal.normal_total|rupiah }}</span>
+                                    {%- endif %}
+                                </div>
+                                <p data-design-text-token="body-sm"
+                                    class="font-body text-body-sm text-on-surface-variant">
+                                    {%- if deal.n_others and deal.saving_vs_others %}
+                                    Lebih murah {{ deal.saving_vs_others|rupiah }} dibanding rata-rata {{ deal.n_others }} marketplace lain hari ini.
+                                    {%- else %}
+                                    Total bayar termurah sudah termasuk ongkir, biaya layanan, dan voucher.
+                                    {%- endif %}
+                                </p>
+                                <div class="pt-2">
+                                    <button type="button" data-component-id="button-primary-accent"
+                                        data-component-type="button" data-component-variant="primary"
+                                        data-href="/bandingkan/{{ deal.product_id }}"
+                                        class="inline-flex items-center justify-center gap-gutter-sm px-5 py-2.5 rounded bg-accent-dark text-on-accent-dark hover:bg-primary transition-colors duration-state-change cursor-pointer">
+                                        <span data-design-text-token="label-lg" class="font-label text-label-lg">Lihat
+                                            Promo</span>
+                                        <i data-lucide="arrow-right" class="w-4 h-4" aria-hidden="true"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        {%- else %}
+                        {{ empty_state("Belum ada penawaran", "Belum ada penawaran yang lolos verifikasi diskon.", icon="zap-off") }}
+                        {%- endif %}
+                    </div>
+
+                    <!-- Right Column: Trending Products -->
+                    <div
+                        class="lg:col-span-5 bg-surface border border-outline-variant rounded-lg p-6 flex flex-col justify-between gap-gutter-md shadow-sm">
+                        <div class="flex items-center justify-between gap-gutter-sm">
+                            <div class="flex items-center gap-gutter-sm">
+                                <span
+                                    class="w-9 h-9 rounded bg-secondary-container text-secondary flex items-center justify-center shrink-0">
+                                    <i data-lucide="trending-up" class="w-5 h-5" aria-hidden="true"></i>
+                                </span>
+                                <h2 data-design-text-token="headline-md"
+                                    class="font-headline text-headline-md text-primary">Produk Sedang Tren</h2>
+                            </div>
+                            <a href="/cari?sort=relevan"
+                                class="inline-flex items-center gap-1 text-secondary hover:text-primary font-label text-label-lg transition-colors duration-state-change shrink-0">
+                                <span data-design-text-token="label-lg">Lihat Semua</span>
+                                <i data-lucide="chevron-right" class="w-4 h-4" aria-hidden="true"></i>
+                            </a>
+                        </div>
+
+                        <div class="flex flex-col gap-gutter-sm">
+                            {%- for c in trend %}
+                            <!-- Trending {{ loop.index }} -->
+                            {{ card_trending(c) }}
+                            {%- else %}
+                            <p class="font-body text-body-sm text-on-surface-variant">Belum ada data penjualan.</p>
+                            {%- endfor %}
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- Benefits Section -->
+            <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-12">
+                <div class="mb-6">
+                    <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-primary">
+                        Keunggulan ShopFinder</h2>
+                    <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Dirancang
+                        untuk memastikan setiap keputusan belanja Anda akurat dan hemat.</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
+                    <!-- Benefit 1 -->
+                    <article data-component-id="card-elevated" data-component-type="card"
+                        data-component-variant="elevated"
+                        class="h-full bg-surface border border-outline-variant rounded-md p-5 shadow-sm flex flex-col gap-gutter-sm">
+                        <div
+                            class="w-10 h-10 rounded bg-secondary-container text-secondary flex items-center justify-center shrink-0">
+                            <i data-lucide="shield-check" class="w-5 h-5" aria-hidden="true"></i>
+                        </div>
+                        <h3 data-design-text-token="title-md" class="font-title text-title-md text-primary">Data
+                            Terpercaya</h3>
+                        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+                            Harga dibandingkan dari toko resmi dan penjual terverifikasi di berbagai
+                            marketplace, lengkap dengan deteksi diskon palsu (data simulasi).
+                        </p>
+                    </article>
+
+                    <!-- Benefit 2 -->
+                    <article data-component-id="card-elevated" data-component-type="card"
+                        data-component-variant="elevated"
+                        class="h-full bg-surface border border-outline-variant rounded-md p-5 shadow-sm flex flex-col gap-gutter-sm">
+                        <div
+                            class="w-10 h-10 rounded bg-accent-container text-on-accent-container flex items-center justify-center shrink-0">
+                            <i data-lucide="refresh-cw" class="w-5 h-5" aria-hidden="true"></i>
+                        </div>
+                        <h3 data-design-text-token="title-md" class="font-title text-title-md text-primary">Update Harga
+                            Real-Time</h3>
+                        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+                            Pipeline data memperbarui harga, stok, dan riwayat harga setiap kali data
+                            diproses ulang.
+                        </p>
+                    </article>
+
+                    <!-- Benefit 3 -->
+                    <article data-component-id="card-elevated" data-component-type="card"
+                        data-component-variant="elevated"
+                        class="h-full bg-surface border border-outline-variant rounded-md p-5 shadow-sm flex flex-col gap-gutter-sm">
+                        <div
+                            class="w-10 h-10 rounded bg-secondary-container text-secondary flex items-center justify-center shrink-0">
+                            <i data-lucide="sparkles" class="w-5 h-5" aria-hidden="true"></i>
+                        </div>
+                        <h3 data-design-text-token="title-md" class="font-title text-title-md text-primary">Rekomendasi
+                            Cerdas</h3>
+                        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+                            Sistem menganalisis riwayat harga dan ulasan untuk merekomendasikan penawaran paling
+                            bernilai.
+                        </p>
+                    </article>
+
+                    <!-- Benefit 4 -->
+                    <article data-component-id="card-elevated" data-component-type="card"
+                        data-component-variant="elevated"
+                        class="h-full bg-surface border border-outline-variant rounded-md p-5 shadow-sm flex flex-col gap-gutter-sm">
+                        <div
+                            class="w-10 h-10 rounded bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                            <i data-lucide="headphones" class="w-5 h-5" aria-hidden="true"></i>
+                        </div>
+                        <h3 data-design-text-token="title-md" class="font-title text-title-md text-primary">Siap
+                            Membantu</h3>
+                        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+                            Dukungan pengguna responsif siap membantu Anda membandingkan produk dan melacak promo.
+                        </p>
+                    </article>
+                </div>
+            </section>
+
+        </main>
+{% endblock %}
+
+{% block scripts %}
+    <script>
+        // Popular search tag click populates search bar (lalu langsung mencari)
+        (function () {
+            const searchInput = document.getElementById('hero-search-input');
+            const form = document.getElementById('hero-search-form');
+            document.querySelectorAll('.search-tag').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    if (!searchInput) return;
+                    searchInput.value = btn.dataset.searchTag || btn.textContent.trim();
+                    searchInput.focus();
+                    form?.requestSubmit();
+                });
+            });
+
+            // Countdown menuju tanggal kembar berikutnya (gold_meta.next_twin_date, WIB)
+            const countdownEl = document.getElementById('deal-countdown');
+            const target = countdownEl?.dataset.target ? Date.parse(countdownEl.dataset.target) : NaN;
+            if (!countdownEl || Number.isNaN(target)) return;
+            const pad = (n) => String(n).padStart(2, '0');
+            const tick = () => {
+                let s = Math.max(0, Math.floor((target - Date.now()) / 1000));
+                const days = Math.floor(s / 86400); s %= 86400;
+                const hms = `${pad(Math.floor(s / 3600))}:${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}`;
+                countdownEl.textContent = days > 0 ? `${days}h ${hms}` : hms;
+            };
+            tick();
+            setInterval(tick, 1000);
+        })();
+    </script>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}ShopFinder — {{ title or "Terjadi Kesalahan" }}{% endblock %}
+
+{% block content %}
+        <main id="error-page" class="flex-1">
+            <section class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-section">
+                <div class="bg-surface border border-outline-variant rounded-md p-gutter-xl shadow-sm flex flex-col items-center text-center gap-gutter-md">
+                    <span class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-secondary-container text-secondary">
+                        <i data-lucide="{{ icon or 'circle-alert' }}" class="w-7 h-7" aria-hidden="true"></i>
+                    </span>
+                    <p class="font-label text-label-md text-on-surface-variant tabular-nums">Kode {{ code }}</p>
+                    <h1 class="font-headline text-headline-lg text-primary">{{ title or "Terjadi Kesalahan" }}</h1>
+                    <p class="font-body text-body-lg text-on-surface-variant max-w-xl">{{ message }}</p>
+                    {% if hint %}
+                    <p class="font-body text-body-sm text-on-surface-variant bg-surface-subtle border border-outline-variant rounded px-gutter-md py-gutter-sm">{{ hint }}</p>
+                    {% endif %}
+                    <div class="flex flex-wrap justify-center gap-gutter-sm pt-gutter-sm">
+                        <a href="{{ url_for_path('home') }}"
+                            class="inline-flex items-center gap-gutter-xs px-5 py-2.5 rounded bg-secondary text-on-secondary font-label text-label-lg hover:bg-primary transition-colors duration-state-change">
+                            <i data-lucide="house" class="w-4 h-4" aria-hidden="true"></i> Kembali ke Home
+                        </a>
+                        <a href="{{ url_for_path('cari') }}"
+                            class="inline-flex items-center gap-gutter-xs px-5 py-2.5 rounded border border-outline-variant bg-surface text-on-surface font-label text-label-lg hover:bg-surface-container transition-colors duration-state-change">
+                            <i data-lucide="search" class="w-4 h-4" aria-hidden="true"></i> Cari Produk
+                        </a>
+                    </div>
+                </div>
+            </section>
+        </main>
+{% endblock %}

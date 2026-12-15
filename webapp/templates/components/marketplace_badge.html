@@ -1,0 +1,11 @@
+{#- Lencana marketplace (desain footer kartu Home). store = kode toko (shopee|tokopedia|lazada|tiktok).
+    Pakai: {% from "components/marketplace_badge.html" import marketplace_badge %} -#}
+{% macro marketplace_badge(store, label=None) -%}
+{%- set names = {"shopee": "Shopee", "tokopedia": "Tokopedia", "lazada": "Lazada", "tiktok": "TikTok Shop"} -%}
+<span data-store="{{ store }}"
+    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface-subtle border border-outline-variant text-primary font-label text-label-md">
+    <i data-lucide="shopping-bag" class="w-3.5 h-3.5 text-accent-dark"
+        aria-hidden="true"></i>
+    <span data-design-text-token="label-md">{{ label or names.get(store, store|title) }}</span>
+</span>
+{%- endmacro %}

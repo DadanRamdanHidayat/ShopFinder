@@ -1,0 +1,38 @@
+{% extends "admin/layout.html" %}
+{% block admin_body %}
+<section class="bg-surface border border-outline-variant rounded-lg p-6 shadow-sm">
+    <h2 class="font-headline text-headline-md text-primary">Toko & Marketplace</h2>
+    <p class="font-body text-body-sm text-on-surface-variant">Mengubah nilai di sini menghitung ulang total bayar, TER, dan peringkat semua penawaran toko tersebut,
+        lalu tetap berlaku setiap pipeline dijalankan ulang. Data bersifat simulasi.</p>
+</section>
+{%- for s in stores %}
+<section class="bg-surface border border-outline-variant rounded-lg p-6 shadow-sm" id="toko-{{ s.store }}">
+    <div class="flex flex-wrap items-center justify-between gap-gutter-sm pb-4 mb-4 border-b border-outline-variant">
+        <div class="flex items-center gap-gutter-sm">
+            <span class="w-3 h-3 rounded-full" style="background: {{ s.color or '#999' }}"></span>
+            <h3 class="font-headline text-title-lg text-primary">{{ s.name }}</h3>
+            <span class="font-body text-body-sm text-on-surface-variant">{{ s.n|angka }} penawaran · fake rate {{ (s.fake_rate or 0)|persen(0) }} · rating {{ s.rating|desimal }}</span>
+        </div>
+        {%- if s.changed %}<span class="inline-flex px-2.5 py-0.5 rounded-full bg-accent-container text-on-accent-container font-label text-label-sm">Dimodifikasi admin: {{ s.changed|length }} nilai</span>{% endif %}
+    </div>
+    <form data-store-form="{{ s.store }}" class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md" novalidate>
+        {%- for key, (label, unit, mult) in fields.items() %}
+        <div class="flex flex-col gap-gutter-xs">
+            <label for="f-{{ s.store }}-{{ key }}" class="font-label text-label-md text-on-surface">{{ label }}{% if key in s.changed %} <span class="text-accent-dark">•</span>{% endif %}
+                <span class="font-body text-body-sm text-on-surface-variant">({{ unit }})</span></label>
+            <input id="f-{{ s.store }}-{{ key }}" name="{{ key }}" type="number" step="any" min="0" value="{{ s.form[key] }}"
+                class="rounded border-outline-variant bg-surface-subtle text-body-md focus:border-secondary focus:ring-secondary tabular-nums">
+        </div>
+        {%- endfor %}
+        <div class="sm:col-span-3 flex flex-wrap justify-end gap-gutter-sm pt-2">
+            {%- if s.changed %}
+            <button type="button" data-admin-act data-url="/api/admin/toko/{{ s.store }}/reset"
+                data-confirm="Hapus semua perubahan admin untuk {{ s.name }}? Nilai asli kembali setelah pipeline dijalankan ulang."
+                class="px-4 py-2 rounded border border-outline-variant hover:bg-surface-container font-label text-label-lg cursor-pointer">Lepas perubahan</button>
+            {%- endif %}
+            <button type="submit" class="px-5 py-2 rounded bg-secondary text-on-secondary hover:bg-primary font-label text-label-lg cursor-pointer">Simpan & hitung ulang</button>
+        </div>
+    </form>
+</section>
+{%- endfor %}
+{% endblock %}
