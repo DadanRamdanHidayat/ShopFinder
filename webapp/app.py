@@ -22,14 +22,11 @@ from webapp.routes import NAV_ITEMS, path_for, register_routes
 
 log = logging.getLogger("shopfinder")
 
-# Lokasi templates/static: di dalam bundle PyInstaller (sys._MEIPASS) atau folder webapp/.
-if getattr(sys, "frozen", False):
-    WEBAPP_DIR = os.path.join(getattr(sys, "_MEIPASS", os.path.dirname(sys.executable)), "webapp")
-else:
-    WEBAPP_DIR = os.path.dirname(os.path.abspath(__file__))
-
-TEMPLATE_DIR = os.path.join(WEBAPP_DIR, "templates")
-STATIC_DIR = os.path.join(WEBAPP_DIR, "static")
+# Lokasi templates/static: di dalam bundle PyInstaller (sys._MEIPASS) atau folder project.
+# Static ada di public/static supaya dilayani CDN Vercel.
+BASE_DIR = getattr(sys, "_MEIPASS", None) or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TEMPLATE_DIR = os.path.join(BASE_DIR, "webapp", "templates")
+STATIC_DIR = os.path.join(BASE_DIR, "public", "static")
 
 UNSAFE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 _META_TTL = 60            # detik; gold_meta jarang berubah
